@@ -265,6 +265,20 @@ main>.intro{min-height:calc(100svh - var(--bar));display:flex;flex-direction:col
 .foot-links a{padding-block:11px}
 .foot-mail{display:none;font-size:.875rem;color:var(--bone-dim);margin-bottom:6px}
 .foot-mail a{color:var(--bone);text-underline-offset:4px;display:inline-block;padding-block:12px;overflow-wrap:anywhere}
+/* o botao do rodape que reabre o aviso das estatisticas: parece um link, e um botao (so existe com CONFIG.analytics.id) */
+.foot-btn{font:inherit;color:inherit;background:none;border:0;padding:11px 0;text-decoration:underline;text-underline-offset:4px;cursor:pointer;-webkit-user-select:none;user-select:none;transition:transform .12s ease}
+.foot-btn:active{transform:scale(.97)}
+
+/* ================= O AVISO DAS ESTATISTICAS =================
+   So existe com CONFIG.analytics.id e enquanto o visitante nao escolheu. Fixo,
+   por isso nao empurra nada (CLS 0); sem sombra nem animacao (o site nao tem
+   elevacao, e uma escolha de cookies nao e hora de movimento). Os dois botoes
+   sao iguais de proposito: recusar custa o mesmo que aceitar. */
+.consent{position:fixed;z-index:30;left:var(--pad);bottom:max(18px,env(safe-area-inset-bottom));width:min(500px,calc(100vw - 2 * var(--pad)));
+  background:var(--raise-2);color:var(--bone);border-radius:2px;padding:16px 20px 18px}
+.consent p{font-size:.875rem;line-height:1.6}
+.consent-btns{display:flex;gap:10px;margin-top:12px}
+.consent-btns .btn{flex:1 1 0;min-width:0;padding-inline:12px}
 
 /* ================= A LOJA ================= */
 main>.page-head{padding-block:clamp(20px,4vh,40px) clamp(40px,7vh,72px)}
@@ -410,6 +424,7 @@ main>#lojaHead{padding-bottom:clamp(24px,4vh,40px)}
   .foot-menu{display:none}
   .foot-mail{display:block}
   .fab{bottom:calc(var(--tabs) + 12px)}
+  .consent{left:0;right:0;bottom:var(--tabs);width:auto;border-radius:0;padding-inline:var(--pad)}
   .hero-m,.hero-cap{width:min(100%,calc((100svh - var(--bar) - var(--tabs) - 330px) * .8))}
 }
 @media (max-width:620px){

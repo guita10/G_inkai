@@ -252,7 +252,7 @@ projetos", os nomes dos naipes…) vivem no `copia-dados.cjs`.
 
 ## Os testes
 
-`node novo/tools/verify.mjs` abre o site num browser a sério e corre 222
+`node novo/tools/verify.mjs` abre o site num browser a sério e corre 276
 verificações; sai com erro se alguma falhar. `--rapido` salta as medições em
 linha lenta, `--so 3,6` corre só essas partes.
 
@@ -275,12 +275,15 @@ linha lenta, `--so 3,6` corre só essas partes.
    `60968526905678`), as comissões sem preços e com o Livro de Reclamações.
 7. O tema, o movimento reduzido, o 404, a abertura do disco, os leitores de
    ecrã, e o salto de layout (CLS), também numa linha de 400 kbps.
+8. As estatísticas (Google Analytics): sem ID nada muda; com ID, o aviso, a
+   escolha, o Google só depois de aceitar, o que se mede, e retirar o
+   consentimento (ver "As estatísticas", mais abaixo).
 
-Foram testados contra 35 bugs plantados de propósito (um preço numa
+Foram testados contra 45 bugs plantados de propósito (um preço numa
 comissão, uma moldura a cortar a obra, um ID do Shopify trocado, um texto
 diferente do site atual, o botão direito a guardar imagens outra vez, a
-barra de baixo a tapar o fim da página, a capa de um projeto duas vezes…) e
-apanharam os 35. Repete-se com
+barra de baixo a tapar o fim da página, a capa de um projeto duas vezes, o
+Google a carregar antes de o visitante aceitar…) e apanharam os 45. Repete-se com
 `python3 novo/tools/bugs-plantados.py . /tmp/plantado` (trabalha numa cópia
 fora do repositório; uns 15 minutos).
 
@@ -296,6 +299,53 @@ Três coisas a sério apareceram a fazer os testes, e ficaram com teste próprio
 - na barra de baixo, com cinco colunas iguais, "Commissions" (80px) não
   cabia na sua (78px, num ecrã de 390px): cada caminho passou a ter a
   largura da sua palavra, com o mesmo espaço a mais para todos.
+
+## As estatísticas (Google Analytics)
+
+Pedido do Frede a 14 Dez 2026: "adapta o site para usar o Google Analytics
+e dá-me os valores mais importantes". Está feito, **desligado até ele
+colar o ID**. Tudo vive no `site.js` (o bloco "AS ESTATISTICAS"), no
+`site.css` (`.consent`) e no `dados.js` (`analytics` e as cinco chaves
+`consent*`, que vêm do `copia-dados.cjs`).
+
+**Ligar:** no Google Analytics, Admin → Fluxos de dados → Web, copiar o "ID
+de medição" (`G-XXXXXXXXXX`) para `analytics: { id: "" }` no `dados.js`, e
+fazer o zip como sempre. O `copia-dados.cjs` guarda o ID que já lá estiver,
+por isso não o apaga. Um ID que não seja como `G-XXXXXXXXXX` (um engano ao
+colar) não faz nada.
+
+**As promessas ao visitante, todas com teste e com bug plantado:**
+
+- Sem ID: nenhum aviso, nenhum pedido ao Google. O site fica como sempre foi
+  (a regra do `CLAUDE.md` de não falar com outros servidores continua, com
+  esta única porta, que só se abre com ID e com um "sim").
+- Com ID, o Google só é chamado **depois** de o visitante aceitar. Nenhuma
+  página traz o snippet escrito: só o `site.js` o põe, por baixo.
+- Recusar custa o mesmo que aceitar: dois botões iguais. A escolha fica 180
+  dias (o mesmo que os cookies). O link "Cookies e estatísticas" no rodapé
+  deixa mudar de ideias; retirar o consentimento desliga o Google e apaga os
+  cookies `_ga`.
+- Se o browser diz que não quer ser seguido (Global Privacy Control, Do Not
+  Track), não há aviso e não há Google; só o link do rodapé deixa aceitar.
+- Só estatísticas: anúncios, perfis e sinais da conta Google recusados.
+
+**O que se mede** (nomes recomendados pelo Google, para os relatórios da
+loja os reconhecerem): `generate_lead` (um pedido por email: botão das
+comissões, email solto, copiar o endereço; com `lead_source`),
+`select_content` (cada peça vista no visualizador, com `content_name`),
+`view_item_list`, `add_to_cart` e `begin_checkout` (o caminho da loja, com
+produto, variante, preço e moeda) e `language_change`. O resto (páginas
+vistas, scroll, cliques para fora, origem, aparelho) o Google já mede. A
+sessão segue o cliente até ao checkout do Shopify (`linker`); a compra
+(`purchase`) só se vê ligando o Shopify à mesma propriedade.
+
+**Se um dia houver uma CSP** (`docs/seguranca-2026-11-24.md`, ponto 6): tem de
+deixar `https://www.googletagmanager.com` em `script-src` e
+`https://*.google-analytics.com https://*.analytics.google.com
+https://www.googletagmanager.com` em `connect-src`.
+
+O guia para o Frede (o que ligar no Google e que números ver) está no Notion,
+em "Estatísticas do site".
 
 ## Pôr uma versão nova no ar
 

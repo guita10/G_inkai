@@ -11,7 +11,7 @@
  * COMO CORRER (da raiz do repositorio)
  *     node novo/tools/verify.mjs             # tudo
  *     node novo/tools/verify.mjs --rapido    # salta o CLS em linha lenta (o mais demorado)
- *     node novo/tools/verify.mjs --so 3,6    # so essas partes (1 a 7)
+ *     node novo/tools/verify.mjs --so 3,6    # so essas partes (1 a 8)
  *     node novo/tools/verify.mjs --pasta X   # testa outra copia do site (para os bugs plantados)
  *
  *   Sai com codigo 1 se alguma coisa falhar. Nao precisa de instalar nada.
@@ -163,6 +163,11 @@ function estatico() {
     for (const m of le(f).matchAll(/(?:src|href|url\()\s*=?\s*["'(]+(https?:\/\/[^"') ]+)/g))
       if (!/^https:\/\/guitaink\.com\//.test(m[1])) fora.push(`${f}: ${m[1]}`);
   chk(!fora.length, 'nenhuma pagina carrega ficheiros de outro servidor', fora.slice(0, 3).join(', '));
+  /* o Google Analytics (14 Dez 2026) so entra pelo site.js, depois de aceitar: nenhuma pagina o traz escrito */
+  const gaNasPaginas = [...PAGINAS, '404.html'].filter(f => /googletagmanager|google-analytics|gtag\(/.test(le(f)));
+  chk(!gaNasPaginas.length, 'o Google Analytics nao esta escrito em nenhuma pagina (so o site.js o chama, depois de aceitar)', gaNasPaginas.join(', '));
+  chk(CONFIG.analytics && typeof CONFIG.analytics.id === 'string' && (CONFIG.analytics.id === '' || /^G-[A-Z0-9]{6,12}$/.test(CONFIG.analytics.id)),
+    'CONFIG.analytics.id esta vazio (desligado) ou e um ID como G-XXXXXXXXXX', JSON.stringify(CONFIG.analytics));
   for (const f of ['robots.txt', 'sitemap.xml']) chk(existsSync(join(PASTA, f)), `${f} existe`);
 
   /* o telemovel (19 Nov 2026, a skill mobile-native): cada :hover vive no bloco do
@@ -928,6 +933,264 @@ async function resto() {
   }
 }
 
+
+/* ============================================================ 8. Estatisticas (Google Analytics) */
+/* O site so fala com o Google depois de o visitante aceitar, e so com um ID no CONFIG. Aqui o ID
+   (G-TEST123456) entra por cima do dados.js, sem tocar nos ficheiros, e o Google e uma resposta
+   vazia: nenhum pedido sai da maquina. */
+async function estatisticas() {
+  tit('8. Estatisticas (Google Analytics): so depois de aceitar');
+  const ID = 'G-TEST123456', CH = 'gi-estat';
+  const GOOGLE = u => /googletagmanager\.com|google-analytics\.com|analytics\.google\.com|doubleclick\.net/.test(u);
+  const T = l => CONFIG.i18n[l];
+  /* abre uma pagina com o ID posto; o: { semId, escolha: 'sim'|'nao', gpc, dnt, vp, toque, reduz, esquema } */
+  async function abre(url, o = {}) {
+    const ctx = await browser.newContext({ viewport: o.vp || { width: 1440, height: 900 }, hasTouch: !!o.toque, isMobile: !!o.toque,
+      reducedMotion: o.reduz ? 'reduce' : 'no-preference', colorScheme: o.esquema || 'dark' });
+    const pg = await ctx.newPage();
+    pg.erros = []; pg.pedidos = []; pg.ctx = ctx;
+    pg.on('console', m => { if (m.type() === 'error') pg.erros.push(m.text()); });
+    pg.on('pageerror', e => pg.erros.push(e.message));
+    pg.on('request', q => pg.pedidos.push(q.url()));
+    if (!o.semId) await pg.route('**/dados.js', async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('analytics: { id: "" }', `analytics: { id: "${ID}" }`) }); });
+    await pg.route(u => GOOGLE(u.href), r => r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+    await pg.route(u => u.hostname === new URL(CONFIG.shop).hostname, r => r.fulfill({ status: 200, contentType: 'text/html', body: 'ok' }));
+    await pg.addInitScript(([escolha, gpc, dnt]) => {
+      if (escolha) { try { if (!localStorage.getItem('gi-estat')) localStorage.setItem('gi-estat', JSON.stringify({ v: escolha, t: Date.now() })); } catch (e) {} }
+      if (gpc) Object.defineProperty(navigator, 'globalPrivacyControl', { value: true });
+      if (dnt) Object.defineProperty(navigator, 'doNotTrack', { value: '1' });
+      /* os cliques de mailto e do checkout nao saem da pagina: o teste le o que o site registou */
+      document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#checkout, a[href^="mailto:"]')) e.preventDefault(); }, true);
+    }, [o.escolha || null, !!o.gpc, !!o.dnt]);
+    await pg.goto(base + url, { waitUntil: 'networkidle' });
+    pg.fecha = () => ctx.close();
+    return pg;
+  }
+  const google = pg => pg.pedidos.filter(GOOGLE);
+  const camada = pg => pg.evaluate(() => (window.dataLayer || []).map(a => Array.from(a)));
+  const eventos = async pg => (await camada(pg)).filter(a => a[0] === 'event').map(a => ({ nome: a[1], ...(a[2] || {}) }));
+  const estado = pg => pg.evaluate(() => ({ caixa: !!document.querySelector('#consent'), rodape: !!document.querySelector('#footStats'), gtag: typeof window.gtag,
+    camada: typeof window.dataLayer, guardado: (() => { try { return JSON.parse(localStorage.getItem('gi-estat') || 'null'); } catch (e) { return 'x'; } })(),
+    foco: (document.activeElement || {}).id || document.activeElement.tagName }));
+
+  /* sem ID (como o site esta hoje): nada de aviso, nada de Google */
+  for (const url of ['index.html', 'loja.html', 'comissoes.html']) {
+    const pg = await abre(url + '?lang=en', { semId: true });
+    const e = await estado(pg);
+    chk(!e.caixa && !e.rodape && e.gtag === 'undefined' && e.camada === 'undefined' && e.guardado === null && !google(pg).length,
+      `sem ID: ${url} nao mostra aviso, nao tem link no rodape e nao fala com o Google`, JSON.stringify(e));
+    await pg.fecha();
+  }
+
+  /* com ID, primeira visita: o aviso aparece, e o Google nao e chamado */
+  for (const l of ['en', 'pt']) {
+    const pg = await abre('index.html?lang=' + l);
+    const e = await estado(pg);
+    const c = await pg.evaluate(() => { const b = document.querySelector('#consent'); const bs = [...b.querySelectorAll('button')].map(x => x.getBoundingClientRect());
+      return { tag: b.tagName, label: b.getAttribute('aria-label'), texto: b.querySelector('p').textContent, btns: [...b.querySelectorAll('button')].map(x => x.textContent), cls: [...b.querySelectorAll('button')].map(x => x.className),
+        w: bs.map(r => Math.round(r.width)), h: bs.map(r => Math.round(r.height)), cookies: document.cookie }; });
+    chk(e.caixa && e.gtag === 'undefined' && e.camada === 'undefined' && !google(pg).length && !/_ga/.test(c.cookies) && e.guardado === null,
+      `${l}: com ID, na primeira visita o aviso aparece e nada vai para o Google antes de escolher`, `${google(pg).length} pedidos ao Google`);
+    chk(c.tag === 'SECTION' && c.label === T(l).consentLabel && c.texto === T(l).consentText && igual(c.btns, [T(l).consentNo, T(l).consentYes]),
+      `${l}: o aviso e uma regiao com nome, na lingua certa, com "${T(l).consentNo}" e "${T(l).consentYes}"`, c.btns.join(' / '));
+    chk(c.cls[0] === c.cls[1] && Math.abs(c.w[0] - c.w[1]) <= 1 && c.h[0] === c.h[1] && c.h[0] >= 44, `${l}: recusar e aceitar sao dois botoes iguais (mesmo aspeto, mesmo tamanho, 44px ou mais)`, `${c.w} x ${c.h}`);
+    chk(e.foco === 'BODY' && !(await textoTodo(pg)).includes('—'), `${l}: o aviso nao rouba o foco ao abrir a pagina, e nao tem travessoes`, e.foco);
+    await pg.fecha();
+  }
+
+  /* recusar: guarda-se, o aviso sai, o Google nunca e chamado, e fica o link para mudar de ideias */
+  {
+    const pg = await abre('index.html?lang=en');
+    await pg.click('#consentNo'); await espera(pg, 200);
+    const e = await estado(pg);
+    chk(!e.caixa && e.guardado && e.guardado.v === 'nao' && e.rodape && e.foco === 'footStats' && !google(pg).length,
+      'recusar: o aviso sai, a escolha fica guardada, o foco passa para o link do rodape e nada vai para o Google', JSON.stringify(e));
+    await pg.reload({ waitUntil: 'networkidle' });
+    const e2 = await estado(pg);
+    await pg.goto(base + 'loja.html?lang=en', { waitUntil: 'networkidle' });
+    const e3 = await estado(pg);
+    chk(!e2.caixa && !e3.caixa && e2.gtag === 'undefined' && e3.gtag === 'undefined' && !google(pg).length && e2.rodape && e3.rodape,
+      'recusar: ao recarregar e noutra pagina nao volta a perguntar, nem chama o Google, e o link do rodape continua la');
+    const txt = await pg.evaluate(() => document.querySelector('#footStats').textContent);
+    chk(txt === T('en').consentManage, 'o link do rodape diz "' + T('en').consentManage + '"', txt);
+    await pg.click('#footStats'); await espera(pg, 100);
+    const e4 = await estado(pg);
+    chk(e4.caixa && e4.foco === 'consentNo', 'o link do rodape volta a abrir o aviso, com o foco nele (foi o visitante a pedir)', e4.foco);
+    await pg.fecha();
+  }
+
+  /* aceitar: o Google carrega, primeiro o consentimento so de estatisticas, depois a configuracao */
+  {
+    const pg = await abre('index.html?lang=pt');
+    await pg.click('#consentYes'); await espera(pg, 400);
+    const e = await estado(pg), cm = await camada(pg), g = google(pg);
+    const iC = cm.findIndex(a => a[0] === 'consent' && a[1] === 'default'), iF = cm.findIndex(a => a[0] === 'config');
+    chk(!e.caixa && e.guardado && e.guardado.v === 'sim' && g.length === 1 && g[0] === `https://www.googletagmanager.com/gtag/js?id=${ID}`,
+      'aceitar: o aviso sai, a escolha fica guardada e o Google carrega uma vez, com o ID certo', g.join(' | '));
+    chk(iC === 0 && iF > iC && cm[iC][2].analytics_storage === 'granted' && ['ad_storage', 'ad_user_data', 'ad_personalization'].every(k => cm[iC][2][k] === 'denied'),
+      'aceitar: o consentimento vai antes da configuracao, so para estatisticas (anuncios e perfis recusados)', JSON.stringify(cm[iC] && cm[iC][2]));
+    const cf = cm[iF] || [];
+    chk(cf[1] === ID && cf[2].allow_google_signals === false && cf[2].allow_ad_personalization_signals === false && cf[2].cookie_expires === 15552000
+      && igual(cf[2].linker, { domains: [new URL(CONFIG.shop).hostname] }) && /Guita_Ink/.test(cf[2].page_title),
+      'aceitar: sem sinais do Google nem anuncios, cookies por 180 dias, e a sessao segue o cliente ate ao checkout do Shopify', JSON.stringify(cf[2]));
+    pg.pedidos.length = 0;                           // so os pedidos da pagina nova
+    await pg.goto(base + 'trabalho.html?lang=pt', { waitUntil: 'networkidle' });
+    const e2 = await estado(pg), g2 = google(pg);
+    chk(!e2.caixa && g2.length === 1 && e2.gtag === 'function', 'aceitar: numa pagina nova nao volta a perguntar e o Google carrega logo', g2.join(' | '));
+    chk(!pg.erros.length, 'aceitar: sem erros na consola', pg.erros.slice(0, 2).join(' | '));
+    await pg.fecha();
+  }
+
+  /* o browser a pedir para nao ser seguido: em silencio, sem aviso e sem Google; o link do rodape deixa aceitar */
+  for (const [nome, o] of [['Global Privacy Control', { gpc: true }], ['Do Not Track', { dnt: true }]]) {
+    const pg = await abre('index.html?lang=en', o);
+    const e = await estado(pg);
+    chk(!e.caixa && e.rodape && e.gtag === 'undefined' && !google(pg).length && e.guardado === null, `${nome}: sem aviso e sem Google, mas com o link do rodape`, JSON.stringify(e));
+    await pg.click('#footStats'); await pg.click('#consentYes'); await espera(pg, 300);
+    chk(google(pg).length === 1, `${nome}: quem quiser pode aceitar pelo rodape`);
+    await pg.fecha();
+  }
+
+  /* o que se mede (com a escolha ja feita) */
+  {
+    const pg = await abre('loja.html?lang=en', { escolha: 'sim' });
+    let ev = await eventos(pg);
+    const lista = ev.find(x => x.nome === 'view_item_list');
+    chk(lista && lista.item_list_name === CONFIG.shopDrop && igual(lista.items.map(i => i.item_id), VISIVEIS.map(m => m.handle)) && lista.items.every(i => i.price > 0),
+      'loja: view_item_list com os produtos publicados (nome em ingles, preco, categoria)', lista ? lista.items.map(i => i.item_name).join(', ') : 'em falta');
+    await pg.check('#tee input[value="Monk"]', { force: true }); await pg.check('#tee input[value="White"]', { force: true }); await pg.check('#tee input[value="M"]', { force: true });
+    await pg.click('#tee .btn'); await espera(pg, 100);
+    ev = await eventos(pg);
+    const ac = ev.find(x => x.nome === 'add_to_cart');
+    chk(ac && ac.currency === 'EUR' && ac.value === 30 && ac.items.length === 1 && ac.items[0].item_id === 't-shirt-drop-01' && ac.items[0].item_variant === 'Monk / White / M' && ac.items[0].quantity === 1,
+      'loja: add_to_cart com o produto, a variante, o preco e a moeda', JSON.stringify(ac && ac.items));
+    await pg.click('#checkout'); await espera(pg, 100);
+    ev = await eventos(pg);
+    const bc = ev.find(x => x.nome === 'begin_checkout');
+    chk(bc && bc.value === 30 && bc.currency === 'EUR' && bc.items[0].quantity === 1 && bc.items[0].item_variant === 'Monk / White / M' && bc.transport_type === 'beacon',
+      'loja: begin_checkout ao carregar no checkout, com o valor do cesto (enviado por beacon, para sair com a pagina)', JSON.stringify(bc));
+    await pg.click('#lang'); await espera(pg, 100);
+    ev = await eventos(pg);
+    chk(ev.some(x => x.nome === 'language_change' && x.site_language === 'pt'), 'trocar de lingua regista language_change com a nova lingua');
+    chk(!pg.erros.length, 'loja com estatisticas: sem erros na consola', pg.erros.slice(0, 2).join(' | '));
+    await pg.fecha();
+
+    const pc = await abre('comissoes.html?lang=en', { escolha: 'sim' });
+    await pc.click('#commCta'); await pc.click('#commMail'); await espera(pc, 100);
+    const leads = (await eventos(pc)).filter(x => x.nome === 'generate_lead');
+    chk(igual(leads.map(x => x.lead_source), ['commission_button', 'email_link']) && leads.every(x => x.page_type === 'comissoes'),
+      'comissoes: cada pedido por email regista generate_lead, distinguindo o botao das comissoes do email solto', leads.map(x => x.lead_source).join(', '));
+    await pc.fecha();
+    const ps = await abre('sobre.html?lang=en', { escolha: 'sim' });
+    await ps.click('#copy'); await ps.click('#mail'); await espera(ps, 100);
+    const l2 = (await eventos(ps)).filter(x => x.nome === 'generate_lead').map(x => x.lead_source);
+    chk(igual(l2, ['copy_email', 'email_link']), 'sobre: copiar o endereco e abrir o email tambem contam como contacto', l2.join(', '));
+    await ps.fecha();
+
+    const pv = await abre('index.html?lang=en', { escolha: 'sim' });
+    await pv.click('#stageArt'); await espera(pv, 300);
+    await pv.click('#vNext'); await espera(pv, 200);
+    const sc = (await eventos(pv)).filter(x => x.nome === 'select_content');
+    chk(sc.length === 2 && sc.every(x => x.content_type === 'artwork' && x.content_id && x.content_name) && sc[0].content_id !== sc[1].content_id,
+      'visualizador: cada peca vista (ao abrir e ao passar) regista select_content com o nome da obra', sc.map(x => x.content_name).join(' → '));
+    await pv.fecha();
+  }
+
+  /* mudar de ideias: o Google deixa de receber, os cookies saem, e voltar a aceitar volta a medir */
+  {
+    const pg = await abre('loja.html?lang=en', { escolha: 'sim' });
+    await pg.evaluate(() => { document.cookie = '_ga=GA1.1.1.1; path=/'; document.cookie = '_ga_TEST123456=GS1.1.1; path=/'; document.cookie = 'outro=fica; path=/'; });
+    const antes = (await eventos(pg)).length;
+    await pg.click('#footStats'); await pg.click('#consentNo'); await espera(pg, 150);
+    const r = await pg.evaluate(id => ({ off: window['ga-disable-' + id], cookies: document.cookie }), ID);
+    chk(r.off === true && !/_ga/.test(r.cookies) && /outro=fica/.test(r.cookies), 'retirar o consentimento: o Google desliga-se e os cookies _ga saem (os outros ficam)', r.cookies);
+    await pg.check('#tee input[value="Monk"]', { force: true }); await pg.check('#tee input[value="M"]', { force: true }); await pg.click('#tee .btn'); await espera(pg, 100);
+    chk((await eventos(pg)).length === antes, 'retirar o consentimento: o que se faz a seguir ja nao e registado');
+    await pg.click('#footStats'); await pg.click('#consentYes'); await espera(pg, 150);
+    const ev = await eventos(pg);
+    chk(ev.slice(antes).some(x => x.nome === 'page_view') && (await pg.evaluate(id => window['ga-disable-' + id], ID)) === false && google(pg).length === 1,
+      'voltar a aceitar: volta a medir, sem carregar o Google outra vez');
+    await pg.fecha();
+  }
+
+  /* a escolha acaba ao fim de 180 dias: pergunta-se de novo */
+  {
+    const pg = await abre('index.html?lang=en');
+    await pg.evaluate(([k, d]) => localStorage.setItem(k, JSON.stringify({ v: 'sim', t: Date.now() - d * 864e5 })), [CH, 181]);
+    await pg.reload({ waitUntil: 'networkidle' });
+    const e = await estado(pg);
+    chk(e.caixa && e.gtag === 'undefined', 'uma escolha com mais de 180 dias deixa de valer: o aviso volta e o Google nao carrega');
+    await pg.fecha();
+  }
+
+  /* um ID que nao e um ID (um erro ao colar) nao carrega nada */
+  {
+    const ctx = await browser.newContext(); const pg = await ctx.newPage(); const ped = [];
+    pg.on('request', q => ped.push(q.url()));
+    await pg.route('**/dados.js', async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('analytics: { id: "" }', 'analytics: { id: "x&y=<script>" }') }); });
+    await pg.addInitScript(() => localStorage.setItem('gi-estat', JSON.stringify({ v: 'sim', t: Date.now() })));
+    await pg.goto(base + 'index.html', { waitUntil: 'networkidle' });
+    chk(!ped.some(GOOGLE) && !(await pg.evaluate(() => !!document.querySelector('#consent, #footStats'))), 'um ID mal colado (que nao e G-XXXXXXXXXX) nao carrega nada nem mostra aviso');
+    await ctx.close();
+  }
+
+  /* o aspeto: dentro do ecra, nao tapa a barra de baixo, contraste, movimento, salto de layout, teclado */
+  for (const [nome, vp, toque] of [['1440', { width: 1440, height: 900 }, false], ['1280x720', { width: 1280, height: 720 }, false], ['1024', { width: 1024, height: 768 }, false],
+    ['telemovel 390', { width: 390, height: 844 }, true], ['telemovel 320', { width: 320, height: 568 }, true]]) {
+    for (const l of ['en', 'pt']) {
+      const pg = await abre('index.html?lang=' + l, { vp, toque });
+      const r = await pg.evaluate(() => { const b = document.querySelector('#consent').getBoundingClientRect(), n = document.querySelector('.nav'), nr = n && getComputedStyle(n).position === 'fixed' ? n.getBoundingClientRect() : null;
+        const bs = [...document.querySelectorAll('#consent button')].map(x => x.getBoundingClientRect());
+        const filhos = [...document.querySelectorAll('#consent *')].filter(x => x.scrollWidth > x.clientWidth + 1).length;
+        return { l: b.left, r: b.right, t: b.top, b: b.bottom, vw: innerWidth, vh: innerHeight, nav: nr ? nr.top : null, extra: document.documentElement.scrollWidth - innerWidth, cortado: filhos, hmin: Math.min(...bs.map(x => x.height)) }; });
+      const bem = r.l >= 0 && r.r <= r.vw && r.t >= 0 && r.b <= r.vh + 0.5 && r.extra === 0 && !r.cortado && r.hmin >= 44 && (r.nav === null || r.b <= r.nav + 0.5);
+      chk(bem, `${nome} (${l}): o aviso cabe no ecra, sem cortes nem scroll para o lado, e nao tapa a barra de baixo`, `${Math.round(r.l)}-${Math.round(r.r)} / ${Math.round(r.t)}-${Math.round(r.b)} de ${r.vw}x${r.vh}, barra ${r.nav}`);
+      await pg.fecha();
+    }
+  }
+  for (const tema of ['dark', 'light']) {
+    const pg = await abre('index.html?lang=pt');
+    if (tema === 'light') await pg.click('#theme');
+    const maus = await pg.evaluate(() => {
+      const lum = c => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const cor = s => { const m = s.match(/rgba?\(([^)]+)\)/); const p = m[1].split(/[ ,/]+/).map(Number); return p.slice(0, 3); };
+      const fundo = e => { for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (!/rgba\(.*, 0\)|transparent/.test(c)) return cor(c); } return [3, 4, 7]; };
+      const r = [];
+      for (const e of document.querySelectorAll('#consent, #consent *')) {
+        if (![...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) continue;
+        const a = lum(cor(getComputedStyle(e).color)), b = lum(fundo(e)), q = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        if (q < 4.5) r.push(`"${e.textContent.trim().slice(0, 20)}" ${q.toFixed(2)}:1`);
+      }
+      return r;
+    });
+    chk(!maus.length, `contraste do aviso, tema ${tema === 'dark' ? 'escuro' : 'claro'}`, maus.join(' | '));
+    await pg.fecha();
+  }
+  {
+    const pg = await abre('loja.html?lang=pt', { reduz: true });
+    const r = await pg.evaluate(() => [...document.querySelectorAll('#consent, #consent *, #footStats')].filter(e => parseFloat(getComputedStyle(e).transitionDuration) > 0 || getComputedStyle(e).animationName !== 'none').length);
+    chk(r === 0, 'movimento reduzido: o aviso e o link do rodape sem transicoes nem animacoes');
+    await pg.fecha();
+  }
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const pg = await ctx.newPage();
+    await pg.route('**/dados.js', async r => { const res = await r.fetch(); r.fulfill({ response: res, body: (await res.text()).replace('analytics: { id: "" }', `analytics: { id: "${ID}" }`) }); });
+    await pg.addInitScript(() => { window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+    await pg.goto(base + 'loja.html?lang=pt', { waitUntil: 'load' }); await pg.waitForTimeout(900);
+    const v = await pg.evaluate(() => [window.__cls, !!document.querySelector('#consent')]);
+    chk(v[1] && v[0] < 0.01, 'o aviso nao desloca a pagina (salto de layout)', v[0].toFixed(4));
+    await ctx.close();
+  }
+  {
+    const pg = await abre('index.html?lang=en');
+    await pg.focus('#consentNo'); await pg.keyboard.press('Enter'); await espera(pg, 150);
+    const e = await estado(pg);
+    chk(!e.caixa && e.guardado && e.guardado.v === 'nao', 'com o teclado: Tab chega aos botoes e Enter escolhe');
+    await pg.fecha();
+  }
+}
+
 /* ============================================================ corre */
 if (corre(1)) estatico();
 await new Promise(f => srv.listen(0, '127.0.0.1', f));
@@ -940,6 +1203,7 @@ try {
   if (corre(5)) await projetos();
   if (corre(6)) await loja();
   if (corre(7)) await resto();
+  if (corre(8)) await estatisticas();
 } catch (e) {
   mau('o teste parou a meio', e.stack.split('\n').slice(0, 4).join(' '));
 }

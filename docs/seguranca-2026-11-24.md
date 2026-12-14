@@ -67,7 +67,11 @@ e para os serviços à volta, e não para um diff.
    `_headers` no zip pode juntar `X-Frame-Options`/`frame-ancestors`,
    `X-Content-Type-Options`, `Referrer-Policy` e uma CSP. Risco baixo hoje,
    porque o site não tem contas nem formulários; a CSP precisa de testes
-   (os atributos `style` escritos pelo `site.js`).
+   (os atributos `style` escritos pelo `site.js`). Desde 14 Dez 2026 a CSP
+   também tem de deixar o Google Analytics (só carrega depois de aceitar):
+   `https://www.googletagmanager.com` em `script-src`, e
+   `https://*.google-analytics.com https://*.analytics.google.com
+   https://www.googletagmanager.com` em `connect-src`.
 
 ## Notas sem risco real
 

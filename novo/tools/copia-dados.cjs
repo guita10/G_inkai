@@ -40,6 +40,14 @@ const I = tira(path.join(RAIZ, 'index.html'), 'CONFIG'), L = tira(path.join(RAIZ
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 // os campos que as duas paginas partilham tem de ser iguais antes de os juntar
 for (const k of ['artistName', 'realName', 'email', 'instagram', 'commissionsOpen', 'tiers', 'shopOpen']) if (!eq(I[k], L[k])) throw new Error('difere: ' + k);
+/* o ID do Google Analytics (G-XXXXXXXXXX) e so do site novo: o site atual nao o tem.
+   Volta a escrever-se o que ja esta no dados.js, para o script nao o apagar. */
+let analyticsId = '';
+try {
+  const w0 = {}; vm.runInNewContext(fs.readFileSync(path.join(NOVO, 'dados.js'), 'utf8'), { window: w0 });
+  analyticsId = ((w0.CONFIG || {}).analytics || {}).id || '';
+} catch (e) { /* primeira vez: sem ID */ }
+if (analyticsId && !/^G-[A-Z0-9]{6,12}$/.test(analyticsId)) throw new Error('o ID do Google Analytics tem de ser como G-XXXXXXXXXX: ' + analyticsId);
 const i18n = {};
 for (const lang of ['en', 'pt']) {
   const a = I.i18n[lang], b = L.i18n[lang];
@@ -49,10 +57,16 @@ for (const lang of ['en', 'pt']) {
 const novo = {
   en: { stageLabel: 'Selected piece', stageOpen: 'View larger', projNotFound: 'Project not found',
         otherProjects: 'Other projects', seriesOf: 'Pieces in this project', a11ySkipContent: 'Skip to content',
-        deckRows: { back: 'Card back', spades: 'Spades', hearts: 'Hearts', diamonds: 'Diamonds', clubs: 'Clubs', jokers: 'Jokers' } },
+        deckRows: { back: 'Card back', spades: 'Spades', hearts: 'Hearts', diamonds: 'Diamonds', clubs: 'Clubs', jokers: 'Jokers' },
+        consentLabel: 'Cookies and visit statistics',
+        consentText: "May I count visits with Google Analytics? It uses cookies and tells me which pages and pieces get looked at. I don't use it for ads. If you say no, nothing is sent to Google.",
+        consentYes: 'Allow', consentNo: 'No thanks', consentManage: 'Cookies and statistics' },
   pt: { stageLabel: 'Peça escolhida', stageOpen: 'Ver maior', projNotFound: 'Projeto não encontrado',
         otherProjects: 'Outros projetos', seriesOf: 'Peças deste projeto', a11ySkipContent: 'Saltar para o conteúdo',
-        deckRows: { back: 'Verso', spades: 'Espadas', hearts: 'Copas', diamonds: 'Ouros', clubs: 'Paus', jokers: 'Jokers' } },
+        deckRows: { back: 'Verso', spades: 'Espadas', hearts: 'Copas', diamonds: 'Ouros', clubs: 'Paus', jokers: 'Jokers' },
+        consentLabel: 'Cookies e estatísticas de visitas',
+        consentText: 'Posso contar as visitas com o Google Analytics? Usa cookies e diz-me que páginas e peças são vistas. Não o uso para anúncios. Se disseres que não, não é enviado nada ao Google.',
+        consentYes: 'Aceitar', consentNo: 'Não, obrigado', consentManage: 'Cookies e estatísticas' },
 };
 for (const lang of ['en', 'pt']) for (const k in novo[lang]) { if (k in i18n[lang]) throw new Error('chave nova ja existe: ' + k); i18n[lang][k] = novo[lang][k]; }
 const projects = JSON.parse(JSON.stringify(I.projects));
@@ -107,6 +121,14 @@ window.CONFIG = {
 ${merch.map(({ r, variants }) => '    { ' + Object.entries(r).map(([k, x]) => id(k) + ': ' + js(x, 0, 1e9)).join(', ') +
   (variants ? ',\n      variants: [' + variants.map((v, i) => (i && i % 6 === 0 ? '\n        ' : '') + JSON.stringify(v)).join(', ').replace(/, \n/g, ',\n') + '] }' : ' }')).join(',\n')}
   ],
+
+  /* ---------- AS ESTATISTICAS (Google Analytics 4) ---------- NOVO, 14 Dez 2026
+     id = o "ID de medicao" do Google (G-XXXXXXXXXX), que se copia de Admin >
+     Fluxos de dados > Web. VAZIO = desligado: nao aparece aviso nenhum e o
+     site nao fala com o Google (e como o site sempre foi). Com ID, o Google so
+     e chamado DEPOIS de o visitante aceitar, e nunca se o browser disser que
+     nao quer ser seguido (Global Privacy Control, Do Not Track). */
+  analytics: { id: ${js(analyticsId)} },
 
   /* ---------- AS OBRAS ---------- a ordem e a da parede, escolhida pelo Frede.
      cat: character | fanart | sketches. collab:true soma-se a categoria. */

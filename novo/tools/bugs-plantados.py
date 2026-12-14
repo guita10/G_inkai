@@ -5,7 +5,7 @@ Copia o site novo para uma pasta de trabalho, estraga UMA coisa de cada vez
 trocado, um texto diferente do site atual...) e confirma que o verify.mjs
 falha, e falha no teste certo. Um teste que nunca falhou nao prova nada.
 
-    python3 novo/tools/bugs-plantados.py . /tmp/plantado          # os 35
+    python3 novo/tools/bugs-plantados.py . /tmp/plantado          # os 45
     python3 novo/tools/bugs-plantados.py . /tmp/plantado 3 10     # so esses
 
 A pasta de trabalho tem de se chamar "plantado" e ficar FORA do repositorio:
@@ -79,9 +79,21 @@ BUGS = [
     ('uma combinacao de desenho e cor sem fotografia', lambda: troca('dados.js', 'foto: "tshirt-{design}-{colour}"', 'foto: "tshirt-{design}-{colour}-x"'), 'a sua miniatura'),
     ('#constructor volta a rebentar a pagina (a chave herdada de Object)', lambda: troca('site.js', 'Object.prototype.hasOwnProperty.call(antigos, h) ? antigos[h] : null', 'antigos[h]'), '#constructor'),
     ('um cesto guardado com "constructor" volta a partir a loja', lambda: troca('site.js', 'const VARIANTES = Object.create(null);', 'const VARIANTES = {};'), 'cesto guardado'),
+    # as estatisticas (Google Analytics, 14 Dez 2026): cada bug e uma promessa quebrada ao visitante, ou um numero que deixaria de se medir
+    ('o Google carrega antes de o visitante escolher', lambda: troca('site.js', "        if (v === 'sim') liga();\n        else if (v === null && !sinal()) mostra(false);", "        liga();\n        if (v === null && !sinal()) mostra(false);"), 'nada vai para o Google antes de escolher'),
+    ('recusar carrega o Google na mesma', lambda: troca('site.js', "      if (v === 'sim') liga(); else desliga();", "      liga();"), 'recusar: o aviso sai'),
+    ('o Global Privacy Control do browser ignorado', lambda: troca('site.js', "const sinal = () => navigator.globalPrivacyControl === true ||", "const sinal = () => false && navigator.globalPrivacyControl === true ||"), 'Global Privacy Control: sem aviso'),
+    ('sem link no rodape para retirar o consentimento', lambda: troca('site.js', "      if (EST.ativo) nota.append(", "      if (false) nota.append("), 'link do rodape'),
+    ('anuncios e perfis aceites por defeito (ad_storage granted)', lambda: troca('site.js', "ad_storage: 'denied', ad_user_data", "ad_storage: 'granted', ad_user_data"), 'o consentimento vai antes da configuracao'),
+    ('o cesto deixa de medir add_to_cart', lambda: troca('site.js', "guardaCesto(); R.cesto(); EST.cesto(id);", "guardaCesto(); R.cesto();"), 'add_to_cart'),
+    ('o snippet do Google escrito na pagina (carrega sem pedir)', lambda: troca('index.html', '<link rel="stylesheet" href="site.css">', '<link rel="stylesheet" href="site.css">\n<script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST123456"></script>'), 'o Google Analytics nao esta escrito'),
+    ('retirar o consentimento deixa os cookies _ga', lambda: troca('site.js', "filter(n => /^_ga(_|$)|^_gid$|^_gat/.test(n))", "filter(n => /^nunca$/.test(n))"), 'retirar o consentimento: o Google desliga-se'),
+    ('o aviso tapa a barra de baixo no telemovel', lambda: troca('site.css', "  .consent{left:0;right:0;bottom:var(--tabs);", "  .consent{left:0;right:0;bottom:0;"), 'nao tapa a barra de baixo'),
+    ('aceitar mais vistoso que recusar (botao cheio so num)', lambda: troca('site.js', "h('button', { class: 'btn line', type: 'button', id, 'data-t': id,", "h('button', { class: 'btn ' + (v === 'sim' ? 'fill' : 'line'), type: 'button', id, 'data-t': id,"), 'dois botoes iguais'),
 ]
 
-PARTES = [1, 1, 1, 3, 3, 1, 4, 3, 3, 3, 6, 6, 2, 2, 7, 7, 7, 3, 1, 4, 4, 3, 1, 1, 1, 1, 4, 4, 4, 5, 7, 6, 6, 3, 6]      # em que parte do verify.mjs cada bug e apanhado
+PARTES = [1, 1, 1, 3, 3, 1, 4, 3, 3, 3, 6, 6, 2, 2, 7, 7, 7, 3, 1, 4, 4, 3, 1, 1, 1, 1, 4, 4, 4, 5, 7, 6, 6, 3, 6,
+          8, 8, 8, 8, 8, 8, 1, 8, 8, 8]      # em que parte do verify.mjs cada bug e apanhado
 assert len(PARTES) == len(BUGS)
 assert trab.name == 'plantado' and raiz not in trab.parents and trab != raiz, 'a pasta de trabalho tem de se chamar "plantado" e ficar fora do repositorio'
 so = sys.argv[3:]

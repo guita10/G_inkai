@@ -324,6 +324,7 @@
     const um = n < 2;
     ['#vPrev', '#vNext', '#vPrevT', '#vNextT'].forEach(s => { $(s).hidden = um; });
     [-1, 1].forEach(d => { const v = V.lista[(V.i + d + n) % n]; if (v && v !== it) { const p = new Image(); p.src = v.url; } });
+    EST.peca(it);
   }
   function passo(d) { const n = V.lista.length; if (n < 2) return; V.i = (V.i + d + n) % n; desenhaV(); }
   function openViewer(lista, i, quem) {
@@ -341,6 +342,7 @@
     try { const u = new URL(location.href); u.searchParams.set('lang', l); history.replaceState(null, '', u); } catch (e) {}
     const k = stage.cur && stage.cur.p ? stage.cur.p.k : null;      // a peca que estava no palco
     feitas.forEach(n => desenha(n));
+    EST.traduz();
     const sec = seccaoAtual ? $('[data-sec="' + seccaoAtual + '"]') : null;
     const mesma = r => (k && r ? $$('.fr', r).find(b => b._it && b._it.p.k === k) : null);
     const b = mesma(sec) || mesma(document);
@@ -379,7 +381,7 @@
         h('div', { class: 'bar-a' }, [h('a', { class: 'brand', 'data-go': 'index.html' }, [
           h('img', { src: 'images/logo.svg', alt: '', width: 30, height: 30 }), h('span', { text: C.artistName })])]),
         h('div', { class: 'bar-b' }, [nav, lg, tm]));
-      lg.addEventListener('click', () => setLang(LANG === 'pt' ? 'en' : 'pt'));
+      lg.addEventListener('click', () => { setLang(LANG === 'pt' ? 'en' : 'pt'); EST.lingua(); });
       tm.addEventListener('click', () => {
         const r = document.documentElement;
         r.dataset.theme = r.dataset.theme === 'light' ? 'dark' : 'light';
@@ -623,6 +625,7 @@
       NAV.forEach(([id, t, alvo]) => menu.append(liga(h('a', { 'data-t': t }), alvo)));
       const fora = (id, filhos) => h('a', { id, target: '_blank', rel: 'noopener' }, filhos.concat(seta('↗')));
       const nota = h('p', { class: 'foot-note' }, [h('span', { id: 'footY' }), h('span', { 'data-t': 'footerNote' })]);
+      if (EST.ativo) nota.append(h('button', { class: 'foot-btn', id: 'footStats', type: 'button', 'data-t': 'consentManage', onclick: EST.abre }));
       f.append(menu);
       if (PAG !== 'sobre') f.append(h('p', { class: 'foot-mail' }, [h('span', { 'data-t': 'contactTitle' }), document.createTextNode(' · '),
         h('a', { id: 'footMail', href: 'mailto:' + C.email, text: C.email })]));
@@ -762,7 +765,7 @@
   function junta(id) {
     const l = cesto.find(x => x.id === id);
     if (l) l.q = Math.min(l.q + 1, 10); else cesto.push({ id, q: 1 });
-    guardaCesto(); R.cesto();
+    guardaCesto(); R.cesto(); EST.cesto(id);
   }
   function muda(id, d) {
     const l = cesto.find(x => x.id === id); if (!l) return;
@@ -904,6 +907,125 @@
   document.addEventListener('contextmenu', e => { if (eImagem(e)) e.preventDefault(); });
   document.addEventListener('dragstart', e => { if (eImagem(e)) e.preventDefault(); });
 
+  /* ================= AS ESTATISTICAS ================= Google Analytics 4 (14 Dez 2026, pedido do Frede)
+     Este site sempre foi uma pagina que nao fala com mais ninguem, e continua a
+     ser, ate o Frede querer o contrario:
+       - sem CONFIG.analytics.id (vazio, como esta) nao acontece nada: nem aviso,
+         nem pedido ao Google;
+       - com ID, o Google so e chamado DEPOIS de o visitante aceitar (na UE os
+         cookies de estatisticas pedem autorizacao antes, nao depois), e nunca
+         se o browser pedir para nao ser seguido (GPC, Do Not Track);
+       - dizer que nao tem de ser tao facil como dizer que sim: dois botoes
+         iguais, e um link no rodape para mudar de ideias quando se quiser.
+     O que se mede e o que importa a quem desenha e vende: pedidos de comissao
+     (generate_lead), pecas vistas no visualizador (select_content), o caminho
+     da loja (view_item_list, add_to_cart, begin_checkout) e a lingua escolhida.
+     Os nomes sao os recomendados pelo Google, para os relatorios da loja os
+     reconhecerem. O pagamento e no Shopify, que e outro dominio: a compra
+     (purchase) so se mede la, ligando o Shopify a mesma propriedade. */
+  const EST = (() => {
+    const A = C.analytics || {};
+    const ID = /^G-[A-Z0-9]{6,12}$/.test(A.id || '') ? A.id : '';          // so um ID como G-XXXXXXXXXX
+    const CHAVE = 'gi-estat', VALIDADE = 180 * 864e5;                      // a escolha dura o mesmo que os cookies: 180 dias
+    let ligado = false, caixa = null;
+    let lojaHost = '';
+    try { lojaHost = new URL(C.shop).hostname; } catch (e) {}
+    const sinal = () => navigator.globalPrivacyControl === true || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+    const le = () => {
+      try { const g = JSON.parse(localStorage.getItem(CHAVE) || 'null'); if (g && (g.v === 'sim' || g.v === 'nao') && Date.now() - g.t < VALIDADE) return g.v; } catch (e) {}
+      return null;
+    };
+    const grava = v => { try { localStorage.setItem(CHAVE, JSON.stringify({ v, t: Date.now() })); } catch (e) {} };
+    const acesa = () => ligado && !window['ga-disable-' + ID];
+    function ev(nome, par) { if (acesa()) window.gtag('event', nome, par || {}); }
+
+    /* os produtos, com os nomes em ingles (um idioma so nos relatorios) */
+    const item = (m, extra) => Object.assign({ item_id: m.handle, item_name: C.i18n.en.merchItems[m.key].name, item_category: 'merch', price: Number(m.price) }, extra);
+    const linha = (v, q) => item(v.m, { item_variant: v.valores.join(' / '), quantity: q });
+
+    function liga() {
+      if (!ID) return;
+      window['ga-disable-' + ID] = false;
+      if (ligado) {                                   // ja carregado e depois desligado: volta a medir
+        window.gtag('consent', 'update', { analytics_storage: 'granted' });
+        window.gtag('event', 'page_view', { page_title: document.title });
+        return;
+      }
+      ligado = true;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { window.dataLayer.push(arguments); };      // o Google le "arguments", nao uma lista
+      /* so as estatisticas; nada de anuncios, nem de perfis, nem de sinais da conta Google */
+      window.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+      window.gtag('js', new Date());
+      const cfg = { page_title: document.title, allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 15552000 };
+      if (lojaHost) cfg.linker = { domains: [lojaHost] };                   // a sessao segue o cliente ate ao checkout do Shopify
+      window.gtag('config', ID, cfg);
+      document.head.append(h('script', { src: 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ID) }));
+      if (PAG === 'loja') ev('view_item_list', { item_list_name: C.shopDrop, items: merchVisivel().map(m => item(m)) });
+    }
+    /* recusar, ou mudar de ideias: o Google deixa de receber, e os cookies _ga saem */
+    function desliga() {
+      if (!ID) return;
+      window['ga-disable-' + ID] = true;
+      if (ligado) window.gtag('consent', 'update', { analytics_storage: 'denied' });
+      const partes = location.hostname.split('.'), fim = '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+      document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^_ga(_|$)|^_gid$|^_gat/.test(n)).forEach(n => {
+        document.cookie = n + fim;
+        for (let i = 0; i < partes.length - 1; i++) document.cookie = n + fim + '; domain=.' + partes.slice(i).join('.');
+      });
+    }
+
+    function mostra(foco) {
+      if (!ID) return;
+      if (!caixa) {
+        const b = (id, v) => h('button', { class: 'btn line', type: 'button', id, 'data-t': id, onclick: () => escolhe(v) });
+        caixa = h('section', { class: 'consent', id: 'consent', 'data-ta': 'consentLabel' }, [
+          h('p', { 'data-t': 'consentText' }),
+          h('div', { class: 'consent-btns' }, [b('consentNo', 'nao'), b('consentYes', 'sim')]),
+        ]);
+      }
+      fill(caixa);
+      if (!caixa.isConnected) document.body.append(caixa);
+      if (foco) $('#consentNo', caixa).focus();          // so quando foi o visitante a pedir (pelo rodape); ao abrir a pagina nao se rouba o foco
+    }
+    function escolhe(v) {
+      const dentro = caixa && caixa.contains(document.activeElement);
+      grava(v);
+      if (caixa) caixa.remove();
+      if (v === 'sim') liga(); else desliga();
+      const f = $('#footStats'); if (dentro && f) f.focus();
+    }
+
+    /* os cliques que contam, apanhados num so sitio: nao se mexe nos botoes e links das seccoes */
+    document.addEventListener('click', e => {
+      const a = e.target.closest && e.target.closest('a[href^="mailto:"], #checkout, #copy');
+      if (!a || !acesa()) return;
+      if (a.id === 'checkout') {                                   // o cesto vai para o Shopify: e o inicio do pagamento
+        if (!cesto.length) return;
+        const itens = cesto.map(x => linha(VARIANTES[x.id], x.q));
+        ev('begin_checkout', { currency: 'EUR', value: cesto.reduce((t, x) => t + Number(VARIANTES[x.id].m.price) * x.q, 0), items: itens, transport_type: 'beacon' });
+        return;
+      }
+      /* um pedido de comissao ou um contacto: o botao das comissoes, o email, ou copiar o endereco */
+      ev('generate_lead', { lead_source: a.id === 'commCta' ? 'commission_button' : a.id === 'copy' ? 'copy_email' : 'email_link', page_type: PAG });
+    });
+
+    return {
+      ativo: !!ID,
+      inicia() {
+        if (!ID) return;
+        const v = le();
+        if (v === 'sim') liga();
+        else if (v === null && !sinal()) mostra(false);            // "nao" guardado, ou o browser a pedir para nao ser seguido: em silencio
+      },
+      abre: () => mostra(true),
+      traduz() { if (caixa && caixa.isConnected) fill(caixa); },
+      cesto(id) { const v = VARIANTES[id]; if (v) ev('add_to_cart', { currency: 'EUR', value: Number(v.m.price), items: [linha(v, 1)] }); },
+      peca(it) { if (it && it.p) ev('select_content', { content_type: 'artwork', content_id: it.p.k, content_name: it.cap || it.label || it.p.k }); },
+      lingua() { ev('language_change', { site_language: LANG }); },
+    };
+  })();
+
   /* ================= PARA AS PAGINAS ================= */
   window.GI = {
     /* desenha uma seccao acabada de ler */
@@ -913,7 +1035,7 @@
       stageInit(); if (stage.el) this.r('stage');
       /* se nenhuma seccao pos nada no palco, fica a peca da primeira seccao que tiver uma */
       if (!stage.cur) { const p = $$('[data-sec]').map(x => palcos[x.dataset.sec]).find(Boolean); const it = p && p(); if (it) show(it, 'now'); }
-      vigia(); lojaVigia(); R.ld();
+      vigia(); lojaVigia(); R.ld(); EST.inicia();
     },
     /* a vista, para o verify.mjs */
     lang: () => LANG, linkCheckout, cesto: () => cesto.slice(), palco: () => stage.cur, pick, openViewer,

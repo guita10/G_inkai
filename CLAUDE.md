@@ -156,7 +156,9 @@ menu clones the bar nav before boot for exactly this reason.
 **None of any kind.** No `package.json`. No bundler. No transpiler. No
 post-processor. No lockfile.
 
-**The page makes no request to any other server.** Since 31 October 2026 the
+**The page makes no request to any other server** (one exception, in `novo/` only, since
+14 Dec 2026: Google Analytics, off until `CONFIG.analytics.id` is filled and then loaded
+only after the visitor says yes; `novo/README.md`, "As estatísticas"). Since 31 October 2026 the
 fonts are files in the repo, `fonts/`: the Latin subset of Shippori Mincho B1
 700 and Zen Kaku Gothic New 400 and 500 (SIL OFL, licences beside them). Each
 page declares them with `@font-face` (`font-display:swap`) and preloads the
@@ -715,6 +717,18 @@ novo/           a SECOND, new version of the site, built from scratch beside
                   minimum subtotal 25 EUR), below that the Printful rates. The
                   site does not say so: §9.2 forbids naming a country, and a
                   line saying it waits for Frede's word
+                  ANALYTICS since 14 Dec 2026 (Frede: "adapta o site para usar o
+                  Google Analytics"): Google Analytics 4, OFF until he pastes the
+                  measurement ID into `analytics.id` in dados.js (copia-dados.cjs
+                  keeps it). With an ID: a consent notice (two equal buttons),
+                  Google loaded only after "yes" and never if the browser sends
+                  GPC/DNT, a footer link to withdraw, the _ga cookies deleted on
+                  "no"; events generate_lead, select_content, view_item_list,
+                  add_to_cart, begin_checkout, language_change. verify.mjs part 8
+                  tests all of it, and planted bugs 35 to 44 break each promise.
+                  Never put the gtag snippet in a page. A CSP, if one is ever
+                  added, must allow the Google hosts (novo/README.md, "As
+                  estatísticas")
                   two things in it are Frede's to confirm: where focus lands
                   after the viewer closes, and the bottom bar starting at
                   820px (the home page's shop shelf left with the page split)

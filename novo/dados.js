@@ -58,6 +58,14 @@ window.CONFIG = {
     { key: "acrylic", price: "12", unit: "€", from: false, handle: "acrylic-keychain-drop-01-pre-order", plate: "鍵", preorder: true, hold: true }
   ],
 
+  /* ---------- AS ESTATISTICAS (Google Analytics 4) ---------- NOVO, 14 Dez 2026
+     id = o "ID de medicao" do Google (G-XXXXXXXXXX), que se copia de Admin >
+     Fluxos de dados > Web. VAZIO = desligado: nao aparece aviso nenhum e o
+     site nao fala com o Google (e como o site sempre foi). Com ID, o Google so
+     e chamado DEPOIS de o visitante aceitar, e nunca se o browser disser que
+     nao quer ser seguido (Global Privacy Control, Do Not Track). */
+  analytics: { id: "" },
+
   /* ---------- AS OBRAS ---------- a ordem e a da parede, escolhida pelo Frede.
      cat: character | fanart | sketches. collab:true soma-se a categoria. */
   wallPreview: 12,
@@ -349,7 +357,12 @@ window.CONFIG = {
         diamonds: "Diamonds",
         clubs: "Clubs",
         jokers: "Jokers"
-      }
+      },
+      consentLabel: "Cookies and visit statistics",
+      consentText: "May I count visits with Google Analytics? It uses cookies and tells me which pages and pieces get looked at. I don't use it for ads. If you say no, nothing is sent to Google.",
+      consentYes: "Allow",
+      consentNo: "No thanks",
+      consentManage: "Cookies and statistics"
     },
     pt: {
       heroRole: "Ilustração e design de personagens",
@@ -519,7 +532,12 @@ window.CONFIG = {
       otherProjects: "Outros projetos",
       seriesOf: "Peças deste projeto",
       a11ySkipContent: "Saltar para o conteúdo",
-      deckRows: { back: "Verso", spades: "Espadas", hearts: "Copas", diamonds: "Ouros", clubs: "Paus", jokers: "Jokers" }
+      deckRows: { back: "Verso", spades: "Espadas", hearts: "Copas", diamonds: "Ouros", clubs: "Paus", jokers: "Jokers" },
+      consentLabel: "Cookies e estatísticas de visitas",
+      consentText: "Posso contar as visitas com o Google Analytics? Usa cookies e diz-me que páginas e peças são vistas. Não o uso para anúncios. Se disseres que não, não é enviado nada ao Google.",
+      consentYes: "Aceitar",
+      consentNo: "Não, obrigado",
+      consentManage: "Cookies e estatísticas"
     }
   }
 };
