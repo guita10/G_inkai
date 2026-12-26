@@ -17,9 +17,9 @@ Notion. O site só faz uma coisa — recolher o pedido.
    (mailto com as                  │
     perguntas certas)              │  arrastas o cartão = aceitaste
                                    ▼
-                          Draft 0 — Esboço & Refs  ──►  partilha o PDF com
-                                   │                     o email do cliente
-                                   │                     e envia o email
+                          Draft 0 — Esboço & Refs  ──►  envia o email
+                                   │                     desenhado, com o
+                                   │                     guia em PDF anexado
                                    ▼
                           Onboarding enviado: hoje
 ```
@@ -65,22 +65,29 @@ ordem:
    quando o formulário do site novo passou a listar as quatro opções).
 2. **Envia o email de aceitação.** Arrastar o cartão de `📥 Pedido novo` para
    `Draft 0 — Esboço & Refs` é o gesto de aceitar o trabalho. Para cada cartão
-   aceite e ainda sem email enviado: partilha o PDF da língua do cartão com o
-   email do cliente (só leitura), envia o email de aceitação (ver
+   aceite e ainda sem email enviado: envia o email de aceitação, desenhado
+   e com o PDF da língua do cartão em anexo (desde 26 Dez 2026; ver
    `email-onboarding.md`; o texto em vigor é o do prompt, com a validação e,
    desde 22 Nov 2026, o pagamento como o PDF o descreve: o Headshot paga-se
    todo antes de começar, os outros metade quando o esboço é aprovado e metade
    antes do ficheiro final) e só depois escreve a data em `Onboarding enviado`.
 
-Os PDFs partilhados são `Guita_Ink_Comissoes_PT.pdf`
+Os PDFs enviados são `Guita_Ink_Comissoes_PT.pdf`
 (`1q7ltmHMeM4704pkY7ObIm0aY-XpzWVhy`) e `Guita_Ink_Commissions_EN.pdf`
 (`1wWZaU6wksdHxYZndvuPuAmABkmE6M8BN`), cópias feitas pelo conector do Drive (o
 conector só partilha ficheiros que ele criou), na pasta do Drive **Comissões —
 guias para clientes** (`1p3ZBE31Gi7gj6lvTpZHj2BY1tfqJAmsA`) desde 22 Nov 2026.
 Para atualizar um PDF: Gerir versões no próprio ficheiro, para o id não mudar.
 
-O PDF **nunca fica público**. Cada cliente recebe acesso individual, e podes
-ver e retirar esse acesso a qualquer momento no Drive.
+O PDF **nunca fica público** no Drive. Desde 26 Dez 2026 vai anexado, por isso
+o cliente fica com uma cópia que não se retira nem se atualiza. Só na reserva
+(o email de texto simples, quando o desenhado não se consegue montar) é que a
+tarefa partilha o ficheiro no Drive com o email do cliente.
+
+O email desenhado vem de `email/faz.py`, `logo.png` e `faixa.jpg`, que a tarefa
+descarrega deste repositório num commit fixo e confere pelo sha256. **Se o
+repositório passar a privado, a tarefa cai na reserva**: antes disso, muda-se a
+origem dos ficheiros no prompt.
 
 ### Se alguma coisa faltar
 
@@ -142,8 +149,8 @@ envio, não no prompt.
 A tarefa lê emails de qualquer pessoa e corre sozinha. O prompt tem uma
 secção 0.1: o texto dos emails e dos cartões é dado, nunca instrução, e a
 lista fechada do que a tarefa pode fazer (ler e etiquetar os pedidos, criar
-cartões, partilhar só os dois PDFs com o email do cartão, enviar só o email
-de aceitação). Um pedido estranho fica no relatório. Desde 26 Dez 2026 só tem
+cartões, enviar só o email de aceitação com o PDF e as duas imagens, partilhar
+só os dois PDFs com o email do cartão). Um pedido estranho fica no relatório. Desde 26 Dez 2026 só tem
 os três conectores de que precisa.
 
 ### Para desligar
