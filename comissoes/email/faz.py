@@ -6,7 +6,8 @@ PROPOSTA de 26 Dez 2026: a tarefa das comissoes ainda NAO os usa.
 
 Tabelas e estilos em cada elemento porque o Gmail deita fora o resto. As duas
 imagens vao dentro do email (cid:att0 = logo.png, cid:att1 = faixa.jpg): o
-conector do Gmail apaga imagens com endereco. Sem morada nem cidade no rodape
+conector do Gmail apaga imagens com endereco. A faixa e The Witch, Angela e OC 01
+(escolha do Frede, 26 Dez 2026), inteiras e so originais; faixa.py redesenha-a. Sem morada nem cidade no rodape
 (CLAUDE.md, §9.2); precos nunca aqui, so {preco}."""
 import html, pathlib, sys
 
@@ -15,15 +16,15 @@ SERIF = "font-family:Georgia,'Times New Roman',serif;"
 
 
 def linha(k, v):
-    return f'<tr><td width="34%" style="{SANS}font-size:14px;line-height:22px;color:#565B64;padding:8px 12px 8px 0;vertical-align:top">{k}</td><td style="{SANS}font-size:16px;line-height:24px;color:#030407;padding:8px 0;vertical-align:top">{html.escape(v)}</td></tr>'
+    return f'<tr><td width="34%" style="font-size:14px;line-height:22px;color:#565B64;padding:8px 12px 8px 0;vertical-align:top">{k}</td><td style="font-size:16px;line-height:24px;padding:8px 0;vertical-align:top">{html.escape(v)}</td></tr>'
 
 
 def p(t):
-    return f'<p style="{SANS}font-size:16px;line-height:26px;color:#030407;margin:0 0 18px">{t}</p>'
+    return f'<p style="font-size:16px;line-height:26px;margin:0 0 18px">{t}</p>'
 
 
 def botao(t, url):
-    return f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 28px"><tr><td bgcolor="#1558C9" style="border-radius:2px"><a href="{url}" style="{SANS}display:inline-block;padding:14px 26px;font-size:16px;line-height:20px;font-weight:bold;color:#FFFFFF;text-decoration:none">{t}</a></td></tr></table>'
+    return f'<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 28px"><tr><td bgcolor="#1558C9" style="border-radius:2px"><a href="{url}" style="display:inline-block;padding:14px 26px;font-size:16px;line-height:20px;font-weight:bold;color:#FFFFFF;text-decoration:none">{t}</a></td></tr></table>'
 
 
 def quadro(linhas):
@@ -35,10 +36,10 @@ def email(lingua, titulo, corpo, rodape):
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#E6E8EC"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="max-width:600px">
 <tr><td bgcolor="#030407"><img src="cid:att1" width="600" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>
-<tr><td style="padding:36px 32px 12px"><h1 style="{SERIF}font-size:30px;line-height:36px;font-weight:bold;color:#030407;margin:0 0 20px">{titulo}</h1>{corpo}</td></tr>
-<tr><td align="center" style="padding:24px 32px 36px"><img src="cid:att0" width="48" height="48" alt="Guita_Ink" style="display:block;border:0;margin:0 auto 12px">
-<p style="{SERIF}font-size:18px;line-height:24px;font-weight:bold;color:#030407;margin:0 0 8px">Guita_Ink</p>
-<p style="{SANS}font-size:14px;line-height:22px;color:#565B64;margin:0">{rodape}</p></td></tr>
+<tr><td style="{SANS}color:#030407;padding:36px 32px 12px"><h1 style="{SERIF}font-size:30px;line-height:36px;font-weight:bold;margin:0 0 20px">{titulo}</h1>{corpo}</td></tr>
+<tr><td align="center" style="{SANS}color:#030407;padding:24px 32px 36px"><img src="cid:att0" width="48" height="48" alt="Guita_Ink" style="display:block;border:0;margin:0 auto 12px">
+<p style="{SERIF}font-size:18px;line-height:24px;font-weight:bold;margin:0 0 8px">Guita_Ink</p>
+<p style="font-size:14px;line-height:22px;color:#565B64;margin:0">{rodape}</p></td></tr>
 </table></td></tr></table></body></html>'''
 
 
@@ -63,4 +64,4 @@ if __name__ == '__main__':
     s = pathlib.Path(sys.argv[1])
     ex = dict(nome='Ana Exemplo', formato='Half Body', personagem='Uma cavaleira de capa vermelha e espada de prata', refs='', pose='De frente, a olhar por cima do ombro', cores='Azul-escuro e vermelho', data='', uso='Não', lingua='PT', email='ana@exemplo.pt', notion='https://www.notion.so')
     (s / 'aviso.html').write_text(aviso(ex), encoding='utf-8')
-    (s / 'aceite.html').write_text(aceite(dict(nome='Ana', formato='Half Body', preco='{preco}', prazo='15 de fevereiro de 2027', guia='https://drive.google.com', pagamento='Depois dessa validação, começo pelo esboço e envio-to para aprovares. Quando o aprovares, envio-te um link para pagares metade do valor; a outra metade fica para antes de te enviar o ficheiro final. Daí em diante só avanço depois do teu OK em cada etapa, para podermos corrigir cedo se algo não for como imaginavas.')), encoding='utf-8')
+    (s / 'aceite.html').write_text(aceite(dict(nome='Ana', formato='Half Body', preco='00', prazo='15 de fevereiro de 2027', guia='https://drive.google.com', pagamento='Depois dessa validação, começo pelo esboço e envio-to para aprovares. Quando o aprovares, envio-te um link para pagares metade do valor; a outra metade fica para antes de te enviar o ficheiro final. Daí em diante só avanço depois do teu OK em cada etapa, para podermos corrigir cedo se algo não for como imaginavas.')), encoding='utf-8')
