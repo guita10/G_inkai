@@ -352,7 +352,7 @@
   /* Os mesmos seis caminhos em todas as paginas, cada um para a sua pagina. Um
      caminho para a pagina onde ja se esta e so uma ancora (nao recarrega). */
   const AQUI = { home: 'index.html', trabalho: 'trabalho.html', projetos: 'projetos.html', loja: 'loja.html',
-    comissoes: 'comissoes.html', sobre: 'sobre.html' }[PAG] || '';
+    comissoes: 'comissoes.html', pedido: 'pedido.html', sobre: 'sobre.html' }[PAG] || '';
   const NAV = [
     ['work', 'navWork', 'trabalho.html'], ['projects', 'navProjects', 'projetos.html'],
     ['shop', 'navShop', 'loja.html'], ['comm', 'navComm', 'comissoes.html'],
@@ -361,7 +361,7 @@
   /* o caminho marcado na barra: o da pagina (na pagina de um projeto, Projetos);
      na pagina Sobre, Contacto quando se desce ate ao contacto. Na barra de baixo
      do telemovel nao ha Contacto (cabem cinco): la fica marcado o Sobre. */
-  const NAVPAG = { trabalho: 'work', projetos: 'projects', projeto: 'projects', loja: 'shop', comissoes: 'comm', sobre: 'about' };
+  const NAVPAG = { trabalho: 'work', projetos: 'projects', projeto: 'projects', loja: 'shop', comissoes: 'comm', pedido: 'comm', sobre: 'about' };
   const baixoMq = matchMedia('(max-width:820px)');
   const caminhoDe = sec => (PAG === 'sobre' && !baixoMq.matches && (sec === 'contact' || sec === 'foot') ? 'contact' : (NAVPAG[PAG] || ''));
   const marcaCaminho = c => $$('#nav a').forEach(a => a.setAttribute('aria-current', String(a.dataset.nav === c)));
@@ -632,7 +632,7 @@
       if (PAG !== 'sobre') f.append(h('p', { class: 'foot-mail' }, [h('span', { 'data-t': 'contactTitle' }), document.createTextNode(' · '),
         h('a', { id: 'footMail', href: 'mailto:' + C.email, text: C.email })]));
       /* as paginas onde se vende levam o Livro de Reclamacoes (obrigatorio por lei) e o Instagram */
-      if (PAG === 'loja' || PAG === 'comissoes') f.append(h('p', { class: 'foot-note foot-links' }, [
+      if (PAG === 'loja' || PAG === 'comissoes' || PAG === 'pedido') f.append(h('p', { class: 'foot-note foot-links' }, [
         fora('footLR', [h('span', { 'data-t': 'footComplaints' })]), fora('footIg', [document.createTextNode('Instagram')])]));
       f.append(nota);
     }
@@ -881,16 +881,6 @@
     fab.dataset.n = pecas;
     fab.classList.toggle('on', tem && !R.cesto.aVista);
   };
-  /* o formato do pedido (26 Dez 2026): nos testes do Frede o campo "Formato (...)"
-     do email ficou sempre por preencher. Agora escolhe-se na pagina, e o email
-     abre com "Formato: Meio corpo". Sem escolha, o botao diz o que falta, como o
-     tamanho na loja. O formato fica escolhido ao mudar de lingua. */
-  let formato = '';
-  function linkPedido() {
-    const t = formato && tx('tiers.' + formato);
-    const corpo = t ? tx('mailBody').replace(/^(Format\w*) \([^)]*\): $/m, (_, et) => `${et}: ${t.name}`) : tx('mailBody');
-    return `mailto:${C.email}?subject=${encodeURIComponent(tx('mailSubject'))}&body=${encodeURIComponent(corpo)}`;
-  }
   R.comissoes = () => {
     const b = $('#commBadge');
     b.textContent = tx(C.commissionsOpen ? 'commOpen' : 'commClosed');
@@ -898,28 +888,68 @@
     const l = $('#tiers'); l.textContent = '';
     C.tiers.forEach(x => { const t = tx('tiers.' + x.key); if (t) l.append(h('li', { class: 'tier' }, [h('h3', { text: t.name }), h('p', { text: t.desc })])); });
     const a = $('#commCta');
-    a.href = linkPedido();
-    a.hidden = !C.commissionsOpen;
-    const msg = $('#commMsg'), linha = h('div', { class: 'chips' }), caixa = $('#commPick');
-    msg.className = 'msg'; msg.textContent = '';
-    caixa.textContent = ''; caixa.hidden = msg.hidden = !C.commissionsOpen;
-    C.tiers.forEach(x => {
-      const t = tx('tiers.' + x.key); if (!t) return;
-      const i = h('input', { type: 'radio', name: 'formato', value: x.key });
-      i.checked = x.key === formato;
-      i.addEventListener('change', () => { formato = x.key; a.href = linkPedido(); msg.className = 'msg'; msg.textContent = ''; });
-      linha.append(h('label', { class: 'chip' }, [i, h('span', { text: t.name })]));
-    });
-    caixa.append(h('fieldset', { class: 'opt' }, [h('legend', { text: tx('commPick') }), linha]));
-    a.onclick = e => {
-      if (formato) return;
-      e.preventDefault(); e.stopPropagation();              // nao abre o email, e nao conta como pedido nas estatisticas
-      msg.className = 'msg bad'; msg.textContent = tx('commPickMissing');
-      $('input', caixa).focus();
-    };
+    a.hidden = !C.commissionsOpen;                 // o caminho para o pedido.html vem do data-go
     const m = $('#commMail'); m.textContent = C.email; m.href = 'mailto:' + C.email;
     palcos.comissoes = elenco;
   };
+  /* O PEDIDO (pedido.html, 26 Dez 2026). Vai para o Netlify Forms, no proprio
+     dominio: nenhum outro servidor. Se o envio falhar (sem rede, ou aberto do
+     disco), nada se perde: o que foi escrito passa para um email. */
+  R.pedido = () => {
+    const f = $('#pedForm'); if (!f) return;
+    $('#pedAssunto').value = tx('mailSubject');
+    $('#pedLingua').value = LANG.toUpperCase();
+    palcos.pedido = elenco;
+    if (!C.commissionsOpen) { f.hidden = true; const i = $('#pedIntro'); i.removeAttribute('data-t'); i.textContent = tx('commClosed'); }
+    const msg = $('#pedMsg'), limpa = () => { msg.className = 'msg'; msg.textContent = ''; $('#pedPorEmail').hidden = true; };
+    const campos = () => $$('.field', f);
+    const dentro = c => $$('input,textarea', c);
+    const certo = c => {
+      const e = $('.msg', c); if (e) e.remove();
+      dentro(c).forEach(x => { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
+    };
+    /* devolve o primeiro campo por preencher, e escreve por baixo de cada um o que falta */
+    const confere = () => campos().filter(c => {
+      certo(c);
+      const x = dentro(c)[0], vazio = x.required && (x.type === 'radio' ? !dentro(c).some(r => r.checked) : !x.value.trim());
+      if (!vazio && (x.type === 'radio' || x.validity.valid)) return false;
+      const id = 'e-' + c.dataset.campo;
+      c.append(h('p', { class: 'msg bad', id, text: tx(x.name === 'Formato' ? 'pedido.pickFormat' : vazio ? 'pedido.missing' : 'pedido.badEmail') }));
+      dentro(c).forEach(r => { r.setAttribute('aria-invalid', 'true'); r.setAttribute('aria-describedby', id); });
+      return true;
+    })[0];
+    if (f._liga) { limpa(); campos().forEach(certo); return; }      // mudou so a lingua: o que esta escrito fica
+    f._liga = true;
+    f.addEventListener('input', e => { const c = e.target.closest('.field'); if (c) certo(c); });
+    f.addEventListener('submit', async e => {
+      e.preventDefault(); limpa();
+      const mau = confere(); if (mau) { dentro(mau)[0].focus(); return; }
+      const bt = $('#pedEnvia'), corta = new AbortController(), t = setTimeout(() => corta.abort(), 20000);
+      bt.disabled = true; msg.textContent = tx('pedido.sending');
+      let ok = false;
+      try {
+        const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(new FormData(f)).toString(), signal: corta.signal });
+        ok = r.ok;
+      } catch (x) {}
+      clearTimeout(t); bt.disabled = false; limpa();
+      if (!ok) {
+        msg.className = 'msg bad'; msg.textContent = tx('pedido.failed');
+        $('#pedMail').href = porEmail(new FormData(f)); $('#pedPorEmail').hidden = false;
+        return;
+      }
+      f.reset(); f.hidden = true; $('#pedIntro').hidden = true;
+      const o = $('#pedOk'); o.hidden = false; o.focus(); scrollTo(0, 0);
+      EST.pedido();
+    });
+  };
+  /* o mesmo pedido, escrito num email: as perguntas do mailBody com as respostas ja postas */
+  function porEmail(d) {
+    const v = n => String(d.get(n) || '').trim().replace(/\s*\n\s*/g, ', ');
+    const ordem = ['Formato', 'Personagem', 'Referencias', 'Pose', 'Cores', 'Data', 'Uso_comercial'];
+    const corpo = tx('mailBody').split('\n').map(l => /: $/.test(l) ? l.replace(/ \([^)]*\): $/, ': ') + v(ordem.shift()) : l).join('\n') + v('Nome');
+    return `mailto:${C.email}?subject=${encodeURIComponent(tx('mailSubject'))}&body=${encodeURIComponent(corpo)}`;
+  }
   function lojaVigia() {
     const bag = $('#cesto'); if (!bag || !('IntersectionObserver' in window)) return;
     new IntersectionObserver(es => { R.cesto.aVista = es[0].isIntersecting; $('#fab').classList.toggle('on', cesto.length > 0 && !R.cesto.aVista); }).observe(bag);
@@ -1035,8 +1065,8 @@
         ev('begin_checkout', { currency: 'EUR', value: cesto.reduce((t, x) => t + Number(VARIANTES[x.id].m.price) * x.q, 0), items: itens, transport_type: 'beacon' });
         return;
       }
-      /* um pedido de comissao ou um contacto: o botao das comissoes, o email, ou copiar o endereco */
-      ev('generate_lead', { lead_source: a.id === 'commCta' ? 'commission_button' : a.id === 'copy' ? 'copy_email' : 'email_link', page_type: PAG });
+      /* um contacto: o email, ou copiar o endereco (o pedido de comissao conta-se quando chega, em pedido()) */
+      ev('generate_lead', { lead_source: a.id === 'copy' ? 'copy_email' : 'email_link', page_type: PAG });
     });
 
     return {
@@ -1051,6 +1081,7 @@
       traduz() { if (caixa && caixa.isConnected) fill(caixa); },
       cesto(id) { const v = VARIANTES[id]; if (v) ev('add_to_cart', { currency: 'EUR', value: Number(v.m.price), items: [linha(v, 1)] }); },
       peca(it) { if (it && it.p) ev('select_content', { content_type: 'artwork', content_id: it.p.k, content_name: it.cap || it.label || it.p.k }); },
+      pedido() { ev('generate_lead', { lead_source: 'commission_form', page_type: PAG }); },
       lingua() { ev('language_change', { site_language: LANG }); },
     };
   })();

@@ -324,9 +324,19 @@ main>#lojaHead{padding-bottom:clamp(24px,4vh,40px)}
 .tier:last-child{border-bottom:1px solid var(--hair)}
 .tier h3{font-family:var(--f-disp);font-weight:700;font-size:1.125rem;line-height:1.3}
 .tier p{font-size:.875rem;color:var(--bone-dim);max-width:46ch}
-.comm-pick{margin-top:24px}
-.comm-pick .opt{margin-bottom:0}
-#commMsg{margin-top:10px}
+/* o formulario do pedido: letra de 16px nos campos (abaixo disso o iPhone faz zoom sozinho) */
+.pedido{margin-top:26px;max-width:560px}
+.pedido .field{margin-bottom:20px}
+.field label:not(.chip),.pedido .opt legend{display:block;font-size:.875rem;color:var(--bone);margin-bottom:8px}
+.opc{color:var(--bone-dim)}
+.field input:not([type="radio"]),.field textarea{display:block;width:100%;min-height:48px;padding:11px 14px;font:inherit;font-size:1rem;line-height:1.5;
+  color:var(--bone);background:var(--raise);border:1px solid var(--bone-dim);border-radius:2px;-webkit-appearance:none;appearance:none}
+.field textarea{resize:vertical;min-height:98px}
+.field [aria-invalid="true"]:not([type="radio"]){border-color:var(--hi)}
+.field .msg{margin-top:6px;min-height:0}
+#pedMsg{margin-top:12px}
+.pedido .nota{color:var(--bone-dim);max-width:52ch;margin-top:10px}
+.enviado{margin-top:28px;outline:none}
 .comm-art{display:none}
 .ask{margin-top:14px}
 .ask a{text-underline-offset:4px}

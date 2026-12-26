@@ -96,13 +96,15 @@ BUGS = [
     ('a peca da abertura encostada a esquerda no telemovel', lambda: troca('site.css', '  .hero-m,.hero-cap{margin-inline:auto}\n', ''), 'estao ao centro'),
     ('o distintivo das comissoes cai para a linha de baixo', lambda: troca('site.css', '  .page-title{font-size:clamp(2rem,10vw,2.75rem);column-gap:10px}\n', ''), 'na mesma linha'),
     ('o _headers perde um cabecalho de seguranca', lambda: troca('_headers', '  X-Frame-Options: DENY\n', ''), 'o _headers vai no site'),
-    # o formato do pedido (26 Dez 2026)
-    ('o pedido abre sem formato escolhido', lambda: troca('site.js', "      if (formato) return;\n", "      return;\n"), 'o email nao abre'),
-    ('o formato escolhido nao chega ao email', lambda: troca('site.js', "formato = x.key; a.href = linkPedido();", "formato = x.key;"), 'vai escrito no email'),
+    # o formulario do pedido (26 Dez 2026)
+    ('o Netlify deixa de reconhecer o formulario', lambda: troca('pedido.html', ' data-netlify="true"', ''), 'que o Netlify regista'),
+    ('um pedido que falhou diz que foi enviado', lambda: troca('site.js', "      if (!ok) {\n        msg", "      if (false) {\n        msg"), 'se o envio falhar diz-se'),
+    ('o email mal escrito passa', lambda: troca('site.js', "|| x.validity.valid)) return false;", "|| true)) return false;"), 'email mal escrito'),
+    ('mudar de lingua apaga o que foi escrito', lambda: troca('site.js', "    if (f._liga) { limpa();", "    if (f._liga) { f.reset(); limpa();"), 'mudar de lingua a meio'),
 ]
 
 PARTES = [1, 1, 1, 3, 3, 1, 4, 3, 3, 3, 6, 6, 2, 2, 7, 7, 7, 3, 1, 4, 4, 3, 1, 1, 1, 1, 4, 4, 4, 5, 7, 6, 6, 3, 6,
-          8, 8, 8, 8, 8, 8, 1, 8, 8, 8, 6, 6, 4, 6, 1, 6, 6]      # em que parte do verify.mjs cada bug e apanhado
+          8, 8, 8, 8, 8, 8, 1, 8, 8, 8, 6, 6, 4, 6, 1, 6, 6, 6, 6]      # em que parte do verify.mjs cada bug e apanhado
 assert len(PARTES) == len(BUGS)
 assert trab.name == 'plantado' and raiz not in trab.parents and trab != raiz, 'a pasta de trabalho tem de se chamar "plantado" e ficar fora do repositorio'
 so = sys.argv[3:]

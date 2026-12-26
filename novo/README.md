@@ -23,7 +23,8 @@ sua página, com o seu endereço:
 | `projetos.html` | os quatro projetos, o destacado primeiro, cada um com a sua série | a capa |
 | `projeto.html?p=...` | um projeto (como antes; o "voltar" leva aos projetos) | a peça escolhida da série |
 | `loja.html` | o merch e o cesto, e no fim o caminho para as comissões | a fotografia do produto |
-| `comissoes.html` | os quatro formatos; escolhe-se um e o email abre com ele escrito | o elenco do Survival of Kings |
+| `pedido.html` | o formulário do pedido de comissão (desde 26 Dez 2026), que o Netlify recebe | o elenco do Survival of Kings |
+| `comissoes.html` | os quatro formatos e o botão para o pedido | o elenco do Survival of Kings |
 | `sobre.html` | a carta, o percurso e o contacto | uma das seis peças do início |
 
 A barra é a mesma em todas, com as seis páginas, e marca aquela onde se
@@ -243,7 +244,8 @@ a Etsy e sites parecidos tiram cópias roubadas quando se denunciam.
     projetos.html   os projetos
     projeto.html    a página de um projeto (?p=...)
     loja.html       o merch e o cesto
-    comissoes.html  os quatro formatos e o pedido
+    comissoes.html  os quatro formatos
+    pedido.html     o formulário do pedido
     sobre.html      a carta, o percurso e o contacto
     404.html        sozinha (tem as suas próprias cores; não usa mais nada)
                     (cada página é só a ordem das suas secções)

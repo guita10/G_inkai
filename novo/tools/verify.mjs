@@ -60,10 +60,10 @@ const carrega = f => { const w = {}; new Function('window', le(f))(w); return w;
 const CONFIG = carrega('dados.js').CONFIG, DIMS = carrega('dims.js').DIMS;
 const chave = src => src.split('/').pop().replace(/\.\w+$/, '');
 /* as paginas (o 404 a parte). Desde 17 Nov 2026 uma por parte do site. */
-const PAGINAS = ['index.html', 'trabalho.html', 'projetos.html', 'loja.html', 'comissoes.html', 'sobre.html', 'projeto.html'];
+const PAGINAS = ['index.html', 'trabalho.html', 'projetos.html', 'loja.html', 'comissoes.html', 'pedido.html', 'sobre.html', 'projeto.html'];
 /* cada pagina com o endereco com que se abre e o caminho da barra que a marca */
 const SITIO = [['index.html', ''], ['trabalho.html', 'work'], ['projetos.html', 'projects'], ['loja.html', 'shop'],
-  ['comissoes.html', 'comm'], ['sobre.html', 'about'], ['projeto.html?p=sok', 'projects']];
+  ['comissoes.html', 'comm'], ['pedido.html', 'comm'], ['sobre.html', 'about'], ['projeto.html?p=sok', 'projects']];
 const NAVALVO = { work: 'trabalho.html', projects: 'projetos.html', shop: 'loja.html', comm: 'comissoes.html', about: 'sobre.html', contact: 'sobre.html#contact' };
 const comLingua = (u, l) => u + (u.includes('?') ? '&' : '?') + 'lang=' + l;
 const CHAVES = CONFIG.projects.map(p => p.key);
@@ -198,9 +198,9 @@ function estatico() {
   const semNoai = PAGINAS.filter(p => !/<meta name="robots" content="index, follow, noai, noimageai">/.test(le(p)));
   chk(!semNoai.length, 'cada pagina pede aos robos "noai, noimageai"', semNoai.join(', '));
   const urls = [...le('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  const seis = ['', 'trabalho.html', 'projetos.html', 'loja.html', 'comissoes.html', 'sobre.html'];
+  const seis = ['', 'trabalho.html', 'projetos.html', 'loja.html', 'comissoes.html', 'pedido.html', 'sobre.html'];
   chk(urls.length === seis.length + CHAVES.length && seis.every(p => urls.includes('https://guitaink.com/' + p)) && CHAVES.every(k => urls.some(u => u.endsWith('projeto.html?p=' + k))),
-    'sitemap: as seis paginas e uma por projeto', `${urls.length} enderecos`);
+    'sitemap: as seis paginas, o pedido e uma por projeto', `${urls.length} enderecos`);
 }
 
 /* ============================================================ o servidor */
@@ -311,7 +311,7 @@ async function mesmaInformacao() {
       const t = await textoTodo(pg); await pg.fecha(); return t;
     }))).join('\n').replace(/\s+/g, ' ');
     const T = CONFIG.i18n[l], espero = [];
-    ['heroRole', 'galleryTitle', 'projectsTitle', 'tlTitle', 'aboutTitle', 'aboutMeta', 'commTitle', 'commIntro', 'commNote', 'commCta', 'contactTitle', 'contactBody',
+    ['heroRole', 'galleryTitle', 'projectsTitle', 'tlTitle', 'aboutTitle', 'aboutMeta', 'commTitle', 'commIntro', 'commNote', 'commCta', 'contactTitle', 'contactForm',
       'footerNote', 'shopTitle', 'shopIntro', 'bagTitle', 'bagEmpty', 'footComplaints', 'questions', 'navWork', 'navProjects', 'navAbout', 'navComm', 'navContact', 'navShop'].forEach(k => espero.push(T[k]));
     T.aboutBody.forEach(p => espero.push(p));
     CONFIG.artworks.forEach(a => espero.push(a.label));
@@ -331,7 +331,7 @@ async function inicial() {
   tit('3. As paginas: o inicio, o trabalho, os projetos, o sobre');
 
   /* em todas as paginas, nas duas linguas */
-  const TIT = { 'trabalho.html': 'galleryTitle', 'projetos.html': 'projectsTitle', 'loja.html': 'shopTitle', 'comissoes.html': 'commTitle', 'sobre.html': 'aboutTitle' };
+  const TIT = { 'trabalho.html': 'galleryTitle', 'projetos.html': 'projectsTitle', 'loja.html': 'shopTitle', 'comissoes.html': 'commTitle', 'pedido.html': 'commCta', 'sobre.html': 'aboutTitle' };
   for (const l of ['en', 'pt']) {
     const erros = [], fora = [], travessoes = [], setas = [], linguas = [], titulos = [], barras = [];
     for (const [url, caminho] of SITIO) {
@@ -638,8 +638,8 @@ async function ecras() {
     const pequenos = [], cortes = [], rodape = [];
     for (const [url] of SITIO) {
       const q = await pagina(comLingua(url, l), { vp: P, toque: true });
-      const m = await q.evaluate(() => [...document.querySelectorAll('a,button,input')].filter(e => e.getClientRects().length && !e.closest('.skip, h1, h2, h3, p:not(.links):not(.foot-links)'))
-        .map(e => { const a = e.matches('input') ? e.closest('label') : e, r = a.getBoundingClientRect(); return { n: (a.textContent || a.getAttribute('aria-label') || a.className).trim().slice(0, 24), w: r.width, h: r.height }; })
+      const m = await q.evaluate(() => [...document.querySelectorAll('a,button,input,textarea')].filter(e => e.getClientRects().length && !e.closest('.skip, h1, h2, h3, p:not(.links):not(.foot-links)'))
+        .map(e => { const a = e.matches('input') ? e.closest('label') || e : e, r = a.getBoundingClientRect(); return { n: (a.textContent || a.getAttribute('aria-label') || a.className).trim().slice(0, 24), w: r.width, h: r.height }; })
         .filter(x => x.w < 43.5 || x.h < 43.5).map(x => `${x.n} ${Math.round(x.w)}x${Math.round(x.h)}`));
       m.forEach(x => pequenos.push(`${url.split('?')[0]}: ${x}`));
       const rd = await q.evaluate(() => { const fm = document.querySelector('#footMail');
@@ -812,24 +812,8 @@ async function loja() {
       lr: (document.querySelector('#footLR') || {}).href }));
     chk(igual(c.tiers, CONFIG.tiers.map(x => T.tiers[x.key].name)) && !/€|\d\s?%|\$/.test(c.comm) && c.badge === T[CONFIG.commissionsOpen ? 'commOpen' : 'commClosed'],
       `${l}: comissoes com os quatro formatos e nenhum preco`, c.tiers.join(' · '));
-    chk(c.cta === `mailto:${CONFIG.email}?subject=${encodeURIComponent(T.mailSubject)}&body=${encodeURIComponent(T.mailBody)}`, `${l}: o botao das comissoes abre o email com as perguntas ja escritas`);
+    chk(c.cta === 'pedido.html?lang=' + l, `${l}: o botao das comissoes leva ao formulario, na mesma lingua`, c.cta);
     chk(c.palco === 'deco' && c.lr === CONFIG.livroReclamacoes, `${l}: nas comissoes, o elenco no palco e o Livro de Reclamacoes no rodape`);
-    /* o formato escolhe-se na pagina e vai escrito no email (26 Dez 2026) */
-    await pc.evaluate(() => { window._abre = 0; document.addEventListener('click', e => { if (e.target.closest('#commCta')) { window._abre++; e.preventDefault(); } }); });
-    await pc.click('#commCta'); await espera(pc, 60);
-    const sem = await pc.evaluate(() => ({ abre: window._abre, msg: document.querySelector('#commMsg').textContent, foco: document.activeElement.name, sel: document.querySelectorAll('#commPick input:checked').length }));
-    chk(sem.abre === 0 && sem.msg === T.commPickMissing && sem.foco === 'formato' && sem.sel === 0, `${l}: sem formato escolhido o email nao abre, e a pagina diz porque`, sem.msg);
-    const maus = [];
-    for (const x of CONFIG.tiers) {
-      await pc.check(`#commPick input[value="${x.key}"]`, { force: true });
-      const corpo = decodeURIComponent((await pc.getAttribute('#commCta', 'href')).split('&body=')[1]);
-      const quer = T.mailBody.split('\n').map(s => /^Format/.test(s) ? `${l === 'pt' ? 'Formato' : 'Format'}: ${T.tiers[x.key].name}` : s).join('\n');
-      if (corpo !== quer) maus.push(x.key);
-    }
-    await pc.click('#commCta'); await espera(pc, 60);
-    const com = await pc.evaluate(() => ({ abre: window._abre, msg: document.querySelector('#commMsg').textContent }));
-    chk(!maus.length && com.abre === 1 && !com.msg, `${l}: cada formato escolhido vai escrito no email, e o resto do pedido fica igual`, maus.join(', '));
-    chk(!pc.erros.length && !(await textoTodo(pc)).includes('—'), `${l}: a escolha do formato sem erros nem travessoes`, pc.erros[0] || '');
     await pc.fecha();
     chk(!(await textoTodo(pg)).includes('—'), `${l}: nenhum travessao no que se le ou ouve`);
 
@@ -877,6 +861,55 @@ async function loja() {
   const f = await pg.evaluate(() => { const a = document.querySelector('#print'), i = a.querySelector('.prod-photo'), r = i.getBoundingClientRect(); return { topo: a.getBoundingClientRect().top, q: r.width / r.height }; });
   chk(Math.abs(f.topo) < 160 && Math.abs(f.q - 1) < 0.02, 'telemovel: loja.html#print chega ao print, e a fotografia nao esta esticada', `${f.q.toFixed(2)}`);
   await pg.fecha();
+}
+
+/* o formulario do pedido (26 Dez 2026): o que o Netlify vai ler no html, e o que acontece ao enviar */
+async function pedido() {
+  tit('6c. O formulario do pedido');
+  const html = le('pedido.html').replace(/<!--[\s\S]*?-->/g, ''), form = (html.match(/<form [^>]*>/g) || []);
+  const nomes = [...new Set([...html.matchAll(/<(?:input|textarea)[^>]* name="([^"]+)"/g)].map(m => m[1]))].join(' ');
+  chk(form.length === 1 && /name="pedido-comissao"/.test(form[0]) && /method="POST"/.test(form[0]) && /data-netlify="true"/.test(form[0]) && /netlify-honeypot="bot-field"/.test(form[0])
+    && nomes === 'form-name subject Idioma bot-field Formato Nome email Personagem Referencias Pose Cores Data Uso_comercial',
+    'o html tem o formulario que o Netlify regista, com os nomes que a tarefa das comissoes le', nomes);
+  const FORMATOS = ['Headshot / Bust', 'Half Body', 'Full Body', 'Character Sheet'];      // os valores de Produto no Notion
+  for (const l of ['en', 'pt']) {
+    const T = CONFIG.i18n[l], P = T.pedido, pg = await pagina('pedido.html?lang=' + l, { vp: { width: 390, height: 844 }, toque: true });
+    let resposta = 200; const envios = [];
+    await pg.route(u => u.pathname === '/', q => { if (q.request().method() !== 'POST') return q.continue(); envios.push(new URLSearchParams(q.request().postData())); return resposta ? q.fulfill({ status: resposta, body: '' }) : q.abort(); });
+    const ini = await pg.evaluate(() => ({ v: [...document.querySelectorAll('[name="Formato"]')].map(i => i.value), t: [...document.querySelectorAll('[data-campo="Formato"] .chip')].map(i => i.textContent.trim()),
+      semNome: [...document.querySelectorAll('#pedForm input:not([type="hidden"]):not([name="bot-field"]),#pedForm textarea')].filter(i => !i.labels.length || !i.labels[0].textContent.trim()).length,
+      letra: Math.min(...[...document.querySelectorAll('.field input:not([type="radio"]),.field textarea')].map(e => parseFloat(getComputedStyle(e).fontSize))), lr: (document.querySelector('#footLR') || {}).href, texto: document.querySelector('main').innerText }));
+    chk(igual(ini.v, FORMATOS) && igual(ini.t, CONFIG.tiers.map(x => T.tiers[x.key].name)) && !ini.semNome && ini.letra >= 16 && ini.lr === CONFIG.livroReclamacoes && !/€|\d\s?%/.test(ini.texto),
+      `${l}: os quatro formatos, cada campo com nome, letra de 16px (sem zoom no iPhone), sem precos, com o Livro de Reclamacoes`, `${ini.letra}px`);
+    await pg.click('#pedEnvia'); await espera(pg, 100);
+    const vazio = await pg.evaluate(() => ({ e: [...document.querySelectorAll('.field .msg')].map(m => m.textContent), foco: document.activeElement.name, ligados: [...document.querySelectorAll('[aria-invalid]')].every(x => document.getElementById(x.getAttribute('aria-describedby'))) }));
+    chk(!envios.length && igual(vazio.e, [P.pickFormat, P.missing, P.missing, P.missing]) && vazio.foco === 'Formato' && vazio.ligados, `${l}: por preencher nao se envia, e cada campo diz o que falta`, vazio.e.join(' | '));
+    await pg.check('[name="Formato"][value="Half Body"]', { force: true }); await pg.fill('#f-Nome', 'Ana'); await pg.fill('#f-email', 'ana-sem-arroba'); await pg.fill('#f-Personagem', 'Uma maga\nde azul');
+    await pg.click('#pedEnvia'); await espera(pg, 100);
+    const erroEmail = await pg.evaluate(() => [...document.querySelectorAll('.field .msg')].map(m => m.textContent));
+    chk(!envios.length && igual(erroEmail, [P.badEmail]), `${l}: um email mal escrito nao passa`, erroEmail.join(' | '));
+    await pg.fill('#f-email', 'ana@exemplo.pt');
+    /* falha: nada se perde, e o email leva o que foi escrito */
+    resposta = 0; await pg.click('#pedEnvia'); await espera(pg, 250);
+    const f = await pg.evaluate(() => ({ m: document.querySelector('#pedMsg').textContent, a: document.querySelector('#pedMail').getClientRects().length, h: decodeURIComponent(document.querySelector('#pedMail').href), n: document.querySelector('#f-Nome').value, d: document.querySelector('#pedEnvia').disabled }));
+    chk(f.m === P.failed && f.a > 0 && f.n === 'Ana' && !f.d && f.h.includes(T.mailSubject) && /\nFormato?: Half Body\n/.test(f.h) && f.h.includes(': Uma maga, de azul\n') && f.h.endsWith('\nAna'),
+      `${l}: se o envio falhar diz-se, nada se apaga, e pode ir por email com o que foi escrito`, f.h.slice(0, 90).replace(/\n/g, ' '));
+    /* mudar de lingua a meio nao apaga nada */
+    await pg.click('#lang'); await espera(pg, 100);
+    const meio = await pg.evaluate(() => [document.querySelector('#f-Nome').value, (document.querySelector('[name="Formato"]:checked') || {}).value, document.querySelector('#pedLingua').value].join());
+    await pg.click('#lang'); await espera(pg, 100);
+    chk(meio === `Ana,Half Body,${l === 'en' ? 'PT' : 'EN'}`, `${l}: mudar de lingua a meio nao apaga o que foi escrito`, meio);
+    envios.length = 0; resposta = 200; await pg.click('#pedEnvia'); await espera(pg, 300);
+    const e = envios[0], ok = await pg.evaluate(() => ({ ok: document.querySelector('#pedOk').innerText, form: document.querySelector('#pedForm').getClientRects().length, foco: document.activeElement.id }));
+    chk(envios.length === 1 && e.get('form-name') === 'pedido-comissao' && e.get('subject') === T.mailSubject && e.get('Idioma') === l.toUpperCase() && e.get('Formato') === 'Half Body' && e.get('email') === 'ana@exemplo.pt' && e.get('bot-field') === '',
+      `${l}: o pedido vai para o proprio dominio, com o formato, o email, a lingua e o assunto`, String(e).slice(0, 80));
+    chk(ok.ok.includes(P.okTitle) && !ok.form && ok.foco === 'pedOk', `${l}: depois de enviado, a pagina confirma e o leitor de ecra ouve-o`);
+    const largos = [];
+    await pg.reload(); await pg.click('#pedEnvia');
+    for (let w = 320; w <= 1600; w += 80) { await pg.setViewportSize({ width: w, height: 900 }); const x = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (x > 0) largos.push(`${w}: ${x}`); }
+    chk(!largos.length, `${l}: o formulario nao transborda, de 320 a 1600px, com os avisos a vista`, largos.join(' | '));
+    await pg.fecha();
+  }
 }
 
 /* a loja antes de abrir: ve-se o que ai vem, e nada se compra */
@@ -937,7 +970,7 @@ async function resto() {
 
   /* prefers-reduced-motion: nenhuma transicao com duracao, nenhuma animacao a correr */
   for (const [url, vp, prep] of [['trabalho.html', { width: 1440, height: 900 }, 'visor'], ['trabalho.html', { width: 390, height: 844 }, null], ['index.html', { width: 1440, height: 900 }, null],
-    ['loja.html', { width: 1440, height: 900 }, null], ['comissoes.html', { width: 1440, height: 900 }, null], ['sobre.html', { width: 1440, height: 900 }, null], ['projeto.html?p=tr', { width: 1440, height: 900 }, null]]) {
+    ['loja.html', { width: 1440, height: 900 }, null], ['comissoes.html', { width: 1440, height: 900 }, null], ['pedido.html', { width: 1440, height: 900 }, null], ['sobre.html', { width: 1440, height: 900 }, null], ['projeto.html?p=tr', { width: 1440, height: 900 }, null]]) {
     const pg = await pagina(url, { vp, reduz: true, toque: vp.width < 700 });
     if (prep === 'visor') { await pg.evaluate(() => document.querySelector('#wall .fr').click()); await pg.evaluate(() => document.querySelector('#wall .fr').click()); await espera(pg, 200); }
     const r = await pg.evaluate(() => {
@@ -955,7 +988,7 @@ async function resto() {
 
   /* aberto do disco (file://), como o Frede o abre no computador */
   for (const [f, sel, n] of [['index.html', '#flip .fr', 6], ['trabalho.html', '#wall .fr', CONFIG.artworks.length], ['projetos.html', '#projs .proj', CONFIG.projects.length],
-    ['loja.html', '#prods .prod', VISIVEIS.length], ['comissoes.html', '#tiers .tier', CONFIG.tiers.length], ['sobre.html', '#tl li', CONFIG.timeline.length], ['projeto.html', '#series .fr', 4]]) {
+    ['loja.html', '#prods .prod', VISIVEIS.length], ['comissoes.html', '#tiers .tier', CONFIG.tiers.length], ['pedido.html', '#pedForm .field', 9], ['sobre.html', '#tl li', CONFIG.timeline.length], ['projeto.html', '#series .fr', 4]]) {
     const pg = await pagina(pathToFileURL(join(PASTA, f)).href + (f === 'projeto.html' ? '?p=tr' : ''));
     await espera(pg, 300);
     const r = await pg.evaluate(s => ({ n: document.querySelectorAll(s).length, img: [...document.images].some(i => i.naturalWidth > 0), bar: document.querySelectorAll('#nav a').length, links: [...document.querySelectorAll('a[data-go]')].every(a => a.getAttribute('href').includes('lang=')) }), sel);
@@ -983,7 +1016,7 @@ async function resto() {
   /* nada salta ao carregar (CLS) */
   const medidas = [['index.html?lang=en', { width: 1440, height: 900 }], ['trabalho.html?lang=pt', { width: 1440, height: 900 }], ['trabalho.html?lang=en', { width: 390, height: 844 }],
     ['loja.html?lang=pt', { width: 1440, height: 900 }], ['index.html?lang=pt', { width: 390, height: 844 }], ['loja.html?lang=en', { width: 390, height: 844 }],
-    ['projetos.html?lang=en', { width: 1440, height: 900 }], ['comissoes.html?lang=pt', { width: 390, height: 844 }], ['sobre.html?lang=en', { width: 1440, height: 900 }],
+    ['projetos.html?lang=en', { width: 1440, height: 900 }], ['comissoes.html?lang=pt', { width: 390, height: 844 }], ['pedido.html?lang=pt', { width: 390, height: 844 }], ['pedido.html?lang=en', { width: 1440, height: 900 }], ['sobre.html?lang=en', { width: 1440, height: 900 }],
     ['projeto.html?p=deck&lang=en', { width: 1440, height: 900 }], ['projeto.html?p=sok&lang=pt', { width: 390, height: 844 }]];
   for (const [url, vp] of medidas) {
     const v = await cls(url, vp, false);
@@ -1151,11 +1184,18 @@ async function estatisticas() {
     await pg.fecha();
 
     const pc = await abre('comissoes.html?lang=en', { escolha: 'sim' });
-    await pc.click('#commCta'); await pc.check('#commPick input[value="half"]', { force: true });      // o primeiro clique, sem formato, nao conta
-    await pc.click('#commCta'); await pc.click('#commMail'); await espera(pc, 100);
-    const leads = (await eventos(pc)).filter(x => x.nome === 'generate_lead');
-    chk(igual(leads.map(x => x.lead_source), ['commission_button', 'email_link']) && leads.every(x => x.page_type === 'comissoes'),
-      'comissoes: cada pedido por email regista generate_lead, distinguindo o botao das comissoes do email solto', leads.map(x => x.lead_source).join(', '));
+    await pc.click('#commMail'); await espera(pc, 100);
+    const leads = (await eventos(pc)).filter(x => x.nome === 'generate_lead').map(x => x.lead_source + '/' + x.page_type);
+    const pf = await abre('pedido.html?lang=en', { escolha: 'sim' });
+    await pf.route(u => u.pathname === '/', q => q.fulfill({ status: 200, body: '' }));
+    await pf.click('#pedEnvia'); await espera(pf, 80);                                   // por preencher: nao conta
+    const antes = (await eventos(pf)).filter(x => x.nome === 'generate_lead').length;
+    await pf.check('[name="Formato"][value="Full Body"]', { force: true }); await pf.fill('#f-Nome', 'Ana'); await pf.fill('#f-email', 'ana@exemplo.pt'); await pf.fill('#f-Personagem', 'x');
+    await pf.click('#pedEnvia'); await espera(pf, 300);
+    const lf = (await eventos(pf)).filter(x => x.nome === 'generate_lead');
+    chk(igual(leads, ['email_link/comissoes']) && antes === 0 && igual(lf.map(x => x.lead_source + '/' + x.page_type), ['commission_form/pedido']) && !/\bAna\b|exemplo/.test(JSON.stringify(await camada(pf))),
+      'comissoes: um pedido so conta depois de enviado, sem o nome nem o email da pessoa; o email solto conta a parte', JSON.stringify(lf));
+    await pf.fecha();
     await pc.fecha();
     const ps = await abre('sobre.html?lang=en', { escolha: 'sim' });
     await ps.click('#copy'); await ps.click('#mail'); await espera(ps, 100);
@@ -1277,7 +1317,7 @@ try {
   if (corre(3)) await inicial();
   if (corre(4)) await ecras();
   if (corre(5)) await projetos();
-  if (corre(6)) { await loja(); await lojaFechada(); }
+  if (corre(6)) { await loja(); await lojaFechada(); await pedido(); }
   if (corre(7)) await resto();
   if (corre(8)) await estatisticas();
   if (corre(9)) await linhaLenta();

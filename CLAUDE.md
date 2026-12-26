@@ -736,12 +736,16 @@ novo/           a SECOND, new version of the site, built from scratch beside
                   minimum subtotal 25 EUR), below that the Printful rates. The
                   site does not say so: §9.2 forbids naming a country, and a
                   line saying it waits for Frede's word
-                  THE FORMAT PICKER since 26 Dec 2026: on comissoes.html the
-                  visitor picks one of the four formats and the email opens with
-                  "Format: Half body" written; without a pick the button says
-                  so and opens nothing. The daily commissions task reads that line
-                  (its prompt expects "Format"/"Formato", then the colon): change
-                  the wording in both places or not at all
+                  THE COMMISSION FORM since 26 Dec 2026 (Frede: "substituir o
+                  email por um separador com um formulário"): pedido.html, reached
+                  from the button on comissoes.html. Netlify Forms receives it
+                  (same domain, no other server). Form detection is OFF in the
+                  project until Frede turns it on, and only counts from the NEXT
+                  deploy. The form is static HTML because Netlify reads the
+                  fields from the file; the field `name`s and the format values
+                  (the Notion options) are what the daily commissions task reads:
+                  change them in both places or not at all (comissoes/README.md).
+                  If sending fails, an email opens with the answers in it
                   ANALYTICS since 14 Dec 2026 (Frede: "adapta o site para usar o
                   Google Analytics"): Google Analytics 4, OFF until he pastes the
                   measurement ID into `analytics.id` in dados.js (copia-dados.cjs

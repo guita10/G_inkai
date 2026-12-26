@@ -97,6 +97,25 @@ Há uma tarefa mais antiga, de setembro, só com a parte do envio e sem
 conectores: chama-se agora **(antiga, substituída — não ligar) Comissões:
 enviar onboarding** e está desligada. Ligar as duas mandaria dois emails.
 
+### O formulário do site (26 Dez 2026)
+
+O botão das comissões leva a `pedido.html`, um formulário que o Netlify recebe
+(Netlify Forms) e reenvia por email para frederico@guitaink.com, com o assunto
+"Pedido de comissão" ou "Commission request". Para funcionar:
+
+1. **Ligar a deteção** em https://app.netlify.com/projects/guita-ink/forms
+   ("Enable form detection"), ANTES de arrastar o zip: só conta a partir do
+   deploy seguinte.
+2. **Ligar o aviso por email** em Forms > Submission notifications.
+3. **Atualizar a tarefa**: o remetente passa a ser o Netlify
+   (formresponses@netlify.com), por isso o email do cliente é o do campo
+   `email`, nunca o do remetente. Por fazer enquanto esta linha aqui estiver.
+
+Campos: `Formato` (Headshot / Bust, Half Body, Full Body, Character Sheet),
+`Nome`, `email`, `Personagem`, `Referencias`, `Pose`, `Cores`, `Data`,
+`Uso_comercial` (Sim / Nao), `Idioma` (EN / PT). O Netlify filtra spam: um
+pedido verdadeiro pode ir parar a Forms > Spam submissions, vale a pena olhar.
+
 ### Trocada a 26 Dez 2026
 
 A tarefa de novembro (`trig_01BBdBkE8JCT7KHHp7JHWq1T`) tinha 19 conectores e a
