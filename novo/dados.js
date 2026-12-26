@@ -29,8 +29,11 @@ window.CONFIG = {
     { key: "sheet", handle: "commission-character-sheet" }
   ],
 
-  /* ---------- A LOJA ---------- */
-  shopOpen: true,
+  /* ---------- A LOJA ----------
+     shopOpen:false = "Abre em breve": os produtos veem-se, mas sem preco, sem
+     tamanho, sem botao de compra e sem cesto. Abre-se com true no index.html e
+     no loja.html da raiz, e a seguir node novo/tools/copia-dados.cjs. */
+  shopOpen: false,
   shop: "https://xqms3c-zk.myshopify.com",
   shopDrop: "Drop 01",
   merchCollection: "merch-guita_ink",
@@ -350,6 +353,7 @@ window.CONFIG = {
       otherProjects: "Other projects",
       seriesOf: "Pieces in this project",
       a11ySkipContent: "Skip to content",
+      shopSoon: "Opening soon",
       deckRows: {
         back: "Card back",
         spades: "Spades",
@@ -532,6 +536,7 @@ window.CONFIG = {
       otherProjects: "Outros projetos",
       seriesOf: "Peças deste projeto",
       a11ySkipContent: "Saltar para o conteúdo",
+      shopSoon: "Abre em breve",
       deckRows: { back: "Verso", spades: "Espadas", hearts: "Copas", diamonds: "Ouros", clubs: "Paus", jokers: "Jokers" },
       consentLabel: "Cookies e estatísticas de visitas",
       consentText: "Posso contar as visitas com o Google Analytics? Usa cookies e diz-me que páginas e peças são vistas. Não o uso para anúncios. Se disseres que não, não é enviado nada ao Google.",

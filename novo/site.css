@@ -109,7 +109,10 @@ ul,ol{list-style:none}
 .nav a[aria-current="true"]{color:var(--bone)}
 .nav a[aria-current="true"] span{box-shadow:none;border-bottom:2px solid var(--hi);padding-bottom:3px}
 .tool{font-family:var(--f-body);font-size:.875rem;font-weight:500;min-width:44px;height:44px;border-radius:999px;display:inline-grid;place-items:center;color:var(--bone)}
-#theme{font-size:1.125rem}
+/* o botao do tema: um circulo meio cheio, desenhado aqui. Era o caracter ◐, que
+   cada sistema desenha a sua maneira (em alguns so se via a metade cheia) */
+#theme::before{content:"";width:18px;height:18px;border:2px solid currentColor;border-radius:999px;
+  background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
 /* tudo o que se carrega responde ao dedo: encolhe 3% em 120 ms */
 .tool:active,.btn:active,.chip:active,.fr:active,.cell:active,.tl:active,.nav a:active,.brand:active,.back:active,.row:active,.foot-menu a:active,.qty button:active,.v-btn:active{transform:scale(.97)}
 .tool,.btn,.chip,.fr,.cell,.tl,.nav a,.brand,.back,.row,.foot-menu a,.qty button,.v-btn{transition:transform .12s ease}
@@ -291,7 +294,7 @@ main>#lojaHead{padding-bottom:clamp(24px,4vh,40px)}
 .prod{padding-block:clamp(26px,4.5vh,40px);border-top:1px solid var(--hair)}
 .prod-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
 .prod-photo{display:none}
-.prod-desc{margin:6px 0 18px;color:var(--bone-dim);max-width:46ch}
+.prod-desc{margin:6px 0 18px;max-width:46ch}
 .opt{border:0;margin-bottom:14px;min-width:0}
 .opt legend{font-size:.875rem;color:var(--bone-dim);margin-bottom:8px;padding:0}
 .opt .chip{cursor:pointer;position:relative;min-width:44px;text-align:center;min-height:38px;display:inline-flex;align-items:center;justify-content:center}
@@ -428,6 +431,11 @@ main>#lojaHead{padding-bottom:clamp(24px,4vh,40px)}
   .hero-m,.hero-cap{width:min(100%,calc((100svh - var(--bar) - var(--tabs) - 330px) * .8))}
 }
 @media (max-width:620px){
+  /* a peca da abertura ao centro: a largura dela sai da altura do ecra, e encostada
+     a esquerda ficava com 20px de um lado e ate 170px do outro */
+  .hero-m,.hero-cap{margin-inline:auto}
+  /* "Commissions" e o distintivo cabem na mesma linha */
+  .page-title{font-size:clamp(2rem,10vw,2.75rem);column-gap:10px}
   /* no telemovel so o projeto em destaque vai por extenso; os outros sao
      compactos (capa pequena ao lado do titulo), o resto esta na pagina deles */
   .proj:not(.feat){display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:16px;align-items:start}

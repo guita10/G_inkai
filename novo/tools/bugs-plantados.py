@@ -5,7 +5,7 @@ Copia o site novo para uma pasta de trabalho, estraga UMA coisa de cada vez
 trocado, um texto diferente do site atual...) e confirma que o verify.mjs
 falha, e falha no teste certo. Um teste que nunca falhou nao prova nada.
 
-    python3 novo/tools/bugs-plantados.py . /tmp/plantado          # os 45
+    python3 novo/tools/bugs-plantados.py . /tmp/plantado          # os 49
     python3 novo/tools/bugs-plantados.py . /tmp/plantado 3 10     # so esses
 
 A pasta de trabalho tem de se chamar "plantado" e ficar FORA do repositorio:
@@ -59,7 +59,7 @@ BUGS = [
     ('uma obra a menos', lambda: troca('dados.js', 'label: "Angela"', 'label: "Angel"'), 'esta igual no dados.js'),
     ('uma transicao que nao desliga com movimento reduzido', lambda: troca('site.css', '  *,*::before,*::after{transition:none!important;animation:none!important}', '  *,*::before,*::after{animation:none!important}'), 'movimento reduzido'),
     ('o site a abrir claro', lambda: troca('index.html', '<html lang="en" data-theme="dark" data-page="home">', '<html lang="en" data-theme="light" data-page="home">'), 'abre no escuro'),
-    ('uma etiqueta de leitor de ecra so em ingles', lambda: troca('site.js', "'data-ta': 'a11yTheme', text: '◐'", "'aria-label': 'Switch theme', text: '◐'"), 'leitores de ecra'),
+    ('uma etiqueta de leitor de ecra so em ingles', lambda: troca('site.js', "'data-ta': 'a11yTheme' }", "'aria-label': 'Switch theme', text: '◐' }"), 'leitores de ecra'),
     ('fan art com oferta no JSON-LD', lambda: troca('site.js', "const o = { '@type': 'ImageObject', name: a.label,", "const o = { '@type': 'ImageObject', offers: { price: 10 }, name: a.label,"), 'sem nenhuma oferta'),
     ('um pedido a outro servidor', lambda: troca('index.html', '<link rel="stylesheet" href="site.css">', '<link rel="stylesheet" href="site.css">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter">'), 'outro servidor'),
     ('texto cinzento a mais (contraste)', lambda: troca('site.css', '--bone-dim:#9BA0AA;', '--bone-dim:#4A4E57;'), 'contraste'),
@@ -90,10 +90,15 @@ BUGS = [
     ('retirar o consentimento deixa os cookies _ga', lambda: troca('site.js', "filter(n => /^_ga(_|$)|^_gid$|^_gat/.test(n))", "filter(n => /^nunca$/.test(n))"), 'retirar o consentimento: o Google desliga-se'),
     ('o aviso tapa a barra de baixo no telemovel', lambda: troca('site.css', "  .consent{left:0;right:0;bottom:var(--tabs);", "  .consent{left:0;right:0;bottom:0;"), 'nao tapa a barra de baixo'),
     ('aceitar mais vistoso que recusar (botao cheio so num)', lambda: troca('site.js', "h('button', { class: 'btn line', type: 'button', id, 'data-t': id,", "h('button', { class: 'btn ' + (v === 'sim' ? 'fill' : 'line'), type: 'button', id, 'data-t': id,"), 'dois botoes iguais'),
+    # a loja fechada e o telemovel (26 Dez 2026)
+    ('a loja fechada ainda deixa comprar', lambda: troca('site.js', "C.shopOpen ? [h('div', { class: 'buy' }, [bt, msg])] : []", "[h('div', { class: 'buy' }, [bt, msg])]"), 'nem caminho para o Shopify'),
+    ('a loja fechada aceita um cesto guardado de antes', lambda: troca('site.js', "    if (!C.shopOpen) return [];", "    "), 'nem caminho para o Shopify'),
+    ('a peca da abertura encostada a esquerda no telemovel', lambda: troca('site.css', '  .hero-m,.hero-cap{margin-inline:auto}\n', ''), 'estao ao centro'),
+    ('o distintivo das comissoes cai para a linha de baixo', lambda: troca('site.css', '  .page-title{font-size:clamp(2rem,10vw,2.75rem);column-gap:10px}\n', ''), 'na mesma linha'),
 ]
 
 PARTES = [1, 1, 1, 3, 3, 1, 4, 3, 3, 3, 6, 6, 2, 2, 7, 7, 7, 3, 1, 4, 4, 3, 1, 1, 1, 1, 4, 4, 4, 5, 7, 6, 6, 3, 6,
-          8, 8, 8, 8, 8, 8, 1, 8, 8, 8]      # em que parte do verify.mjs cada bug e apanhado
+          8, 8, 8, 8, 8, 8, 1, 8, 8, 8, 6, 6, 4, 6]      # em que parte do verify.mjs cada bug e apanhado
 assert len(PARTES) == len(BUGS)
 assert trab.name == 'plantado' and raiz not in trab.parents and trab != raiz, 'a pasta de trabalho tem de se chamar "plantado" e ficar fora do repositorio'
 so = sys.argv[3:]

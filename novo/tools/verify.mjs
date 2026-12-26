@@ -201,12 +201,18 @@ function estatico() {
 /* ============================================================ o servidor */
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png',
   '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.xml': 'text/xml', '.txt': 'text/plain' };
+/* A LOJA ABERTA E FECHADA (26 Dez 2026). O site pode estar com shopOpen:false
+   ("Abre em breve"), mas a loja aberta tem de continuar provada para o dia em
+   que abrir. Por isso o servidor entrega o dados.js com o shopOpen que o teste
+   pede: aberta em todas as partes, fechada em lojaFechada() (parte 6). */
+let LOJA_ABERTA = true;
+const poeLoja = d => String(d).replace(/^(\s*shopOpen:) (?:true|false),/m, `$1 ${LOJA_ABERTA},`);
 const srv = http.createServer((q, r) => {
   let p = decodeURIComponent(q.url.split('?')[0]), raiz = PASTA;
   if (p.startsWith('/__atual__/')) { raiz = ATUAL; p = p.slice(10); }
   if (p.endsWith('/')) p += 'index.html';
   readFile(join(raiz, p), (e, d) => {
-    if (!e) { r.writeHead(200, { 'content-type': TIPOS[extname(p)] || 'application/octet-stream' }); r.end(d); return; }
+    if (!e) { r.writeHead(200, { 'content-type': TIPOS[extname(p)] || 'application/octet-stream' }); r.end(raiz === PASTA && p === '/dados.js' ? poeLoja(d) : d); return; }
     /* como o Netlify: um endereco que nao existe recebe o 404.html */
     readFile(join(PASTA, '404.html'), (e2, d2) => { r.writeHead(404, { 'content-type': TIPOS['.html'] }); r.end(e2 ? '404' : d2); });
   });
@@ -300,8 +306,8 @@ async function mesmaInformacao() {
       const t = await textoTodo(pg); await pg.fecha(); return t;
     }))).join('\n').replace(/\s+/g, ' ');
     const T = CONFIG.i18n[l], espero = [];
-    ['heroRole', 'galleryTitle', 'projectsTitle', 'tlTitle', 'aboutTitle', 'aboutMeta', 'commTitle', 'commIntro', 'commSee', 'commNote', 'commCta', 'contactTitle', 'contactBody',
-      'footerNote', 'shopTitle', 'shopIntro', 'shopAll', 'bagTitle', 'bagEmpty', 'footComplaints', 'questions', 'navWork', 'navProjects', 'navAbout', 'navComm', 'navContact', 'navShop'].forEach(k => espero.push(T[k]));
+    ['heroRole', 'galleryTitle', 'projectsTitle', 'tlTitle', 'aboutTitle', 'aboutMeta', 'commTitle', 'commIntro', 'commNote', 'commCta', 'contactTitle', 'contactBody',
+      'footerNote', 'shopTitle', 'shopIntro', 'bagTitle', 'bagEmpty', 'footComplaints', 'questions', 'navWork', 'navProjects', 'navAbout', 'navComm', 'navContact', 'navShop'].forEach(k => espero.push(T[k]));
     T.aboutBody.forEach(p => espero.push(p));
     CONFIG.artworks.forEach(a => espero.push(a.label));
     CONFIG.projects.forEach(p => { const t = T.projects[p.key]; espero.push(t.kicker, t.title, t.desc); if (p.link) espero.push(t.link); });
@@ -584,8 +590,10 @@ async function ecras() {
   for (const l of ['en', 'pt']) {
     const pg = await pagina('index.html?lang=' + l, { vp: P, toque: true });
     const h = await pg.evaluate(() => { const f = document.querySelector('#heroM').getBoundingClientRect(), i = document.querySelector('#heroM img');
-      return { dentro: f.top >= 60 && f.bottom <= document.querySelector('#nav').getBoundingClientRect().top, fit: getComputedStyle(i).objectFit, palco: getComputedStyle(document.querySelector('#stage')).display }; });
+      const c = document.querySelector('#heroCap').getBoundingClientRect();
+      return { centro: Math.abs(f.left - (innerWidth - f.right)) < 1.5 && Math.abs(c.left - f.left) < 1.5 && Math.abs(c.right - f.right) < 1.5, dentro: f.top >= 60 && f.bottom <= document.querySelector('#nav').getBoundingClientRect().top, fit: getComputedStyle(i).objectFit, palco: getComputedStyle(document.querySelector('#stage')).display }; });
     chk(h.dentro && h.fit === 'contain' && h.palco === 'none', `${l}, 390x844: sem palco, e a peca da abertura inteira no primeiro ecra (acima da barra de baixo)`);
+    chk(h.centro, `${l}, 390x844: a peca da abertura e a legenda estao ao centro`);
     await pg.locator('#flip .fr').nth(2).tap(); await espera(pg, 200);
     const cap = await pg.textContent('#heroCap');
     chk(cap.includes(CONFIG.artworks.find(a => a.src === CONFIG.heroArt[2]).label) && cap.includes('3 / 6'), `${l}: tocar numa moldura troca a peca e a legenda`, cap);
@@ -784,11 +792,12 @@ async function loja() {
     chk(!fora.length, `${l}: nenhum pedido ao Shopify nem a outro servidor antes do clique`, fora.slice(0, 2).join(', '));
     const r = await pg.evaluate(() => ({ prods: [...document.querySelectorAll('#prods .prod')].map(a => a.id), palco: GI.palco() && GI.palco().kind,
       tam: [...document.querySelectorAll('#tee .opt[data-k="size"] input')].filter(i => i.checked).length, umaOpcao: document.querySelectorAll('#print .opt').length,
-      todo: document.querySelector('#shopAll').href, lr: (document.querySelector('#footLR') || {}).href, lrT: (document.querySelector('#footLR') || { textContent: '' }).textContent,
+      fora: [...document.querySelectorAll('main a')].filter(a => a.id !== 'checkout' && a.hostname !== location.hostname).length, paraComm: [...document.querySelectorAll('#merch .links a')].map(a => a.innerText.replace(/\s*→$/, '')).join('|'),
+      lr: (document.querySelector('#footLR') || {}).href, lrT: (document.querySelector('#footLR') || { textContent: '' }).textContent,
       comm: !!document.querySelector('#comissoes, #tiers'), vazio: document.querySelector('#bagEmpty').getClientRects().length > 0 }));
     chk(igual(r.prods, VISIVEIS.map(m => m.key)) && r.palco === 'photo', `${l}: um bloco por produto publicado (os retidos nao aparecem), e a fotografia no palco`, r.prods.join(', '));
     chk(r.tam === 0 && r.umaOpcao === 1, `${l}: o tamanho nao vem escolhido; uma opcao com um so valor nao se mostra`);
-    chk(r.todo === `${CONFIG.shop}/collections/${CONFIG.merchCollection}` && r.lr === CONFIG.livroReclamacoes && r.lrT.includes(T.footComplaints), `${l}: a loja toda no Shopify e o Livro de Reclamacoes no rodape`);
+    chk(r.fora === 0 && r.paraComm === T.navComm && r.lr === CONFIG.livroReclamacoes && r.lrT.includes(T.footComplaints), `${l}: so o checkout sai do site, o caminho das comissoes diz o que e, e o Livro de Reclamacoes no rodape`);
     chk(!r.comm, `${l}: a loja e so o merch e o cesto (as comissoes tem a sua pagina)`);
 
     /* as comissoes, na sua pagina */
@@ -847,6 +856,40 @@ async function loja() {
   const f = await pg.evaluate(() => { const a = document.querySelector('#print'), i = a.querySelector('.prod-photo'), r = i.getBoundingClientRect(); return { topo: a.getBoundingClientRect().top, q: r.width / r.height }; });
   chk(Math.abs(f.topo) < 160 && Math.abs(f.q - 1) < 0.02, 'telemovel: loja.html#print chega ao print, e a fotografia nao esta esticada', `${f.q.toFixed(2)}`);
   await pg.fecha();
+}
+
+/* a loja antes de abrir: ve-se o que ai vem, e nada se compra */
+async function lojaFechada() {
+  tit('6b. A loja fechada (shopOpen:false, "Abre em breve")');
+  LOJA_ABERTA = false;
+  for (const l of ['en', 'pt']) {
+    const T = CONFIG.i18n[l], pg = await pagina('loja.html?lang=' + l);
+    /* quem tinha um cesto guardado de antes nao chega ao checkout */
+    await pg.evaluate(id => localStorage.setItem('gi-cesto', JSON.stringify({ t: Date.now(), itens: [{ id, q: 1 }] })), VISIVEIS[0].variants[0]);
+    await pg.reload({ waitUntil: 'networkidle' });
+    const r = await pg.evaluate(() => { const ve = s => [...document.querySelectorAll(s)].filter(e => e.getClientRects().length).length;
+      return { badge: document.querySelector('#shopDrop').textContent, prods: ve('#prods .prod'), compra: ve('.buy, #checkout, #cesto, .price'), fab: document.querySelector('#fab').classList.contains('on'),
+        tam: ve('.opt[data-k="size"]'), des: ve('#tee .opt[data-k="design"]'), cesto: GI.cesto().length, texto: document.querySelector('main').innerText, palco: GI.palco() && GI.palco().kind,
+        shopify: [...document.querySelectorAll('a')].filter(a => a.getClientRects().length && /myshopify/.test(a.href)).length }; });
+    chk(!pg.erros.length && r.badge === T.shopSoon && r.prods === VISIVEIS.length && r.palco === 'photo', `${l}: diz "${T.shopSoon}" e mostra os produtos`, pg.erros[0] || `${r.prods}`);
+    chk(!r.compra && !r.fab && !r.tam && !r.cesto && !r.shopify && !/€/.test(r.texto), `${l}: sem preco, tamanho, botao de compra, cesto nem caminho para o Shopify`, JSON.stringify({ ...r, texto: undefined }));
+    await pg.check('#tee input[value="Monk"]', { force: true }); await espera(pg, 400);
+    chk(r.des === 1 && (await pg.getAttribute('#tee .prod-photo', 'src')) === 'images/merch/tshirt-monk-black.jpg', `${l}: os desenhos continuam a poder ver-se`);
+    chk(!(await textoTodo(pg)).includes('—'), `${l}: nenhum travessao`);
+    const largos = [];
+    for (let w = 320; w <= 1600; w += 40) { await pg.setViewportSize({ width: w, height: 900 }); const x = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (x > 0) largos.push(`${w}: ${x}`); }
+    chk(!largos.length, `${l}: nao transborda, de 320 a 1600px`, largos.slice(0, 4).join(' | '));
+    await pg.fecha();
+  }
+  for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) { const v = await cls('loja.html', vp, false); chk(v < 0.02, `loja fechada, ${vp.width}px: nada salta ao abrir`, v.toFixed(4)); }
+  LOJA_ABERTA = true;
+  /* o distintivo ao lado do titulo, no telemovel */
+  for (const l of ['en', 'pt']) for (const width of [360, 390]) {
+    const pg = await pagina('comissoes.html?lang=' + l, { vp: { width, height: 800 }, toque: true });
+    const d = await pg.evaluate(() => { const a = document.querySelector('#commT').getBoundingClientRect(), b = document.querySelector('#commBadge').getBoundingClientRect(); return b.left >= a.right && b.top < a.bottom && b.right <= innerWidth; });
+    chk(d, `${l}, ${width}px: "${CONFIG.i18n[l].commTitle}" e o distintivo na mesma linha`);
+    await pg.fecha();
+  }
 }
 
 /* ============================================================ 7. o resto */
@@ -1201,7 +1244,7 @@ try {
   if (corre(3)) await inicial();
   if (corre(4)) await ecras();
   if (corre(5)) await projetos();
-  if (corre(6)) await loja();
+  if (corre(6)) { await loja(); await lojaFechada(); }
   if (corre(7)) await resto();
   if (corre(8)) await estatisticas();
 } catch (e) {

@@ -147,6 +147,25 @@ redesenhadas, porque chocavam com as regras da casa:
 | As opções de um produto em caixas de escolha | Botões (um toque em vez de dois), o tamanho continua sem vir escolhido |
 | O visualizador feito à mão | O `<dialog>` do browser: prende o foco e fecha com Esc sem código próprio |
 
+## A loja fechada: "Abre em breve" (26 Dez 2026)
+
+O site dizia "Juntar ao cesto" e a loja do Shopify ainda tinha palavra-passe:
+quem fosse pagar batia numa porta. Enquanto não abre, `shopOpen` está `false`:
+os produtos veem-se (fotografias, desenhos, cores), com o distintivo "Abre em
+breve", e não há preço, tamanho, botão de compra, cesto nem caminho para o
+Shopify. Um cesto guardado de antes é ignorado.
+
+**Para abrir:** primeiro tirar a palavra-passe do Shopify e provar uma compra;
+depois `shopOpen: true` no `index.html` e no `loja.html` da raiz, correr
+`node novo/tools/copia-dados.cjs`, os testes, e um zip novo. O `verify.mjs`
+prova sempre os dois estados, seja qual for o que está no ar.
+
+No mesmo dia: saiu "Ver a loja toda" (levava para fora do site), o link das
+comissões na loja diz "Comissões", o botão do tema passou a ser desenhado no
+CSS (o carácter ◐ saía meio apagado em alguns sistemas), as descrições dos
+produtos estão na cor do texto, e no telemóvel a peça da abertura está ao
+centro e o título e o distintivo cabem numa linha.
+
 ## A loja: a foto segue a escolha (22 Nov 2026)
 
 O Frede: "fazer com que consigas ter um preview dos produtos com os design
@@ -252,7 +271,7 @@ projetos", os nomes dos naipes…) vivem no `copia-dados.cjs`.
 
 ## Os testes
 
-`node novo/tools/verify.mjs` abre o site num browser a sério e corre 276
+`node novo/tools/verify.mjs` abre o site num browser a sério e corre 294
 verificações; sai com erro se alguma falhar. `--rapido` salta as medições em
 linha lenta, `--so 3,6` corre só essas partes.
 
@@ -279,11 +298,11 @@ linha lenta, `--so 3,6` corre só essas partes.
    escolha, o Google só depois de aceitar, o que se mede, e retirar o
    consentimento (ver "As estatísticas", mais abaixo).
 
-Foram testados contra 45 bugs plantados de propósito (um preço numa
+Foram testados contra 49 bugs plantados de propósito (um preço numa
 comissão, uma moldura a cortar a obra, um ID do Shopify trocado, um texto
 diferente do site atual, o botão direito a guardar imagens outra vez, a
 barra de baixo a tapar o fim da página, a capa de um projeto duas vezes, o
-Google a carregar antes de o visitante aceitar…) e apanharam os 45. Repete-se com
+Google a carregar antes de o visitante aceitar…) e apanharam os 49. Repete-se com
 `python3 novo/tools/bugs-plantados.py . /tmp/plantado` (trabalha numa cópia
 fora do repositório; uns 15 minutos).
 

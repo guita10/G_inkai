@@ -712,6 +712,14 @@ novo/           a SECOND, new version of the site, built from scratch beside
                   novo/tools/merch-fotos.py, named by `foto` in loja.html's
                   CONFIG ("tshirt-{design}-{colour}"); verify.mjs checks every
                   combination has its files and that a choice swaps them
+                  THE SHOP IS CLOSED since 26 Dec 2026 ("Opening soon"), because
+                  Shopify still has its password: shopOpen is false in the root's
+                  index.html and loja.html. novo/'s shop then shows the products
+                  with no price, size, buy button, bag or Shopify link. To open:
+                  password off in Shopify (Frede), shopOpen true in both files,
+                  copia-dados.cjs, tests, a new zip. novo/tools/verify.mjs tests
+                  both states every time. The theme button in novo/ is drawn in
+                  CSS, and "See the whole shop" left the page
                   SHIPPING to Portugal is free from 25 EUR since 22 Nov 2026:
                   an automatic free-shipping discount in Shopify (PT only,
                   minimum subtotal 25 EUR), below that the Printful rates. The

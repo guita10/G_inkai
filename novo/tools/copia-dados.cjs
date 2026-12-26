@@ -57,12 +57,14 @@ for (const lang of ['en', 'pt']) {
 const novo = {
   en: { stageLabel: 'Selected piece', stageOpen: 'View larger', projNotFound: 'Project not found',
         otherProjects: 'Other projects', seriesOf: 'Pieces in this project', a11ySkipContent: 'Skip to content',
+        shopSoon: 'Opening soon',
         deckRows: { back: 'Card back', spades: 'Spades', hearts: 'Hearts', diamonds: 'Diamonds', clubs: 'Clubs', jokers: 'Jokers' },
         consentLabel: 'Cookies and visit statistics',
         consentText: "May I count visits with Google Analytics? It uses cookies and tells me which pages and pieces get looked at. I don't use it for ads. If you say no, nothing is sent to Google.",
         consentYes: 'Allow', consentNo: 'No thanks', consentManage: 'Cookies and statistics' },
   pt: { stageLabel: 'Peça escolhida', stageOpen: 'Ver maior', projNotFound: 'Projeto não encontrado',
         otherProjects: 'Outros projetos', seriesOf: 'Peças deste projeto', a11ySkipContent: 'Saltar para o conteúdo',
+        shopSoon: 'Abre em breve',
         deckRows: { back: 'Verso', spades: 'Espadas', hearts: 'Copas', diamonds: 'Ouros', clubs: 'Paus', jokers: 'Jokers' },
         consentLabel: 'Cookies e estatísticas de visitas',
         consentText: 'Posso contar as visitas com o Google Analytics? Usa cookies e diz-me que páginas e peças são vistas. Não o uso para anúncios. Se disseres que não, não é enviado nada ao Google.',
@@ -107,7 +109,10 @@ window.CONFIG = {
   commissionsOpen: ${js(I.commissionsOpen)},
   tiers: ${lines(I.tiers, 1)},
 
-  /* ---------- A LOJA ---------- */
+  /* ---------- A LOJA ----------
+     shopOpen:false = "Abre em breve": os produtos veem-se, mas sem preco, sem
+     tamanho, sem botao de compra e sem cesto. Abre-se com true no index.html e
+     no loja.html da raiz, e a seguir node novo/tools/copia-dados.cjs. */
   shopOpen: ${js(I.shopOpen)},
   shop: ${js(L.shop)},
   shopDrop: ${js(L.shopDrop)},

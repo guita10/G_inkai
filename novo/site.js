@@ -376,7 +376,7 @@
       const nav = h('nav', { class: 'nav', id: 'nav', 'data-ta': 'a11yNav' });
       NAV.forEach(([id, t, alvo]) => nav.append(liga(h('a', { 'data-nav': id }, [h('span', { 'data-t': t })]), alvo)));
       const lg = h('button', { class: 'tool', id: 'lang', type: 'button' });
-      const tm = h('button', { class: 'tool', id: 'theme', type: 'button', 'data-ta': 'a11yTheme', text: '◐' });
+      const tm = h('button', { class: 'tool', id: 'theme', type: 'button', 'data-ta': 'a11yTheme' });
       bar.append(
         h('div', { class: 'bar-a' }, [h('a', { class: 'brand', 'data-go': 'index.html' }, [
           h('img', { src: 'images/logo.svg', alt: '', width: 30, height: 30 }), h('span', { text: C.artistName })])]),
@@ -456,7 +456,9 @@
     srcset: WEBP ? 'images/bg/cast-cut-1000.webp 1000w, images/bg/cast-cut-1920.webp 1920w' : '', back: 'images/bg/cast-cut-1000.png',
   });
   const selo = () => ({ label: '', kind: 'seal', url: 'images/logo.svg' });
-  const merchVisivel = () => (C.shopOpen ? C.merch.filter(m => !m.hold && m.src) : []);
+  /* os produtos publicados. Com shopOpen:false tambem se veem ("Abre em breve"),
+     mas so para olhar: R.merch tira o preco, o tamanho e o botao (26 Dez 2026) */
+  const merchVisivel = () => C.merch.filter(m => !m.hold && m.src);
   /* a foto do merch segue a escolha (22 Nov 2026): o campo `foto` do CONFIG
      ("tshirt-{design}-{colour}") da o nome da foto de cada desenho e cor,
      em images/merch/ (e a miniatura dos botoes em images/merch/mini/). Sem
@@ -755,6 +757,7 @@
   /* fica no browser de quem visita dois dias; tudo em try/catch (janela privada) */
   const CHAVE = 'gi-cesto', VALIDADE = 2 * 864e5;
   let cesto = (() => {
+    if (!C.shopOpen) return [];                  // loja fechada: um cesto guardado de antes nao chega ao checkout
     try {
       const g = JSON.parse(localStorage.getItem(CHAVE) || 'null');
       if (!g || Date.now() - g.t > VALIDADE) return [];
@@ -777,8 +780,7 @@
   const nomeValor = v => tx('optValues')[v] || v;
 
   R.lojaHead = () => {
-    $('#shopDrop').textContent = C.shopDrop;
-    $('#shopDrop').hidden = !C.shopOpen;
+    $('#shopDrop').textContent = C.shopOpen ? C.shopDrop : tx('shopSoon');
   };
   R.merch = () => {
     const box = $('#prods'); box.textContent = '';
@@ -789,7 +791,7 @@
       const t = tx('merchItems.' + m.key), e0 = esc0(m), f = foto(m, e0);
       const msg = h('p', { class: 'msg', role: 'status' });
       const minis = [];                       // [img, desenho]: as miniaturas dos botoes do desenho
-      const campos = m.opts.filter(o => o.v.length > 1).map(o => {
+      const campos = m.opts.filter(o => o.v.length > 1 && (C.shopOpen || !o.pick)).map(o => {
         const fs = h('fieldset', { class: 'opt', 'data-k': o.k }, [h('legend', { text: tx('optNames.' + o.k) + (o.pick ? ` (${tx('pickOne').toLowerCase()})` : '') })]);
         const comFoto = m.foto && o.k === 'design';
         const linha = h('div', { class: 'chips' + (comFoto ? ' with-img' : '') });
@@ -811,9 +813,9 @@
       guarda(fotoM, null, m.plate);
       const art = h('article', { class: 'prod', id: m.key }, [
         h('div', { class: 'prod-head' }, [
-          h('h2', { class: 'sub' }, [document.createTextNode(t.name + ' '), m.preorder ? h('span', { class: 'badge', text: tx('shopPreorder') }) : null]), preco(m)]),
+          h('h2', { class: 'sub' }, [document.createTextNode(t.name + ' '), m.preorder ? h('span', { class: 'badge', text: tx('shopPreorder') }) : null]), C.shopOpen ? preco(m) : null]),
         fotoM, h('p', { class: 'prod-desc', text: t.desc }),
-      ].concat(campos, [h('div', { class: 'buy' }, [bt, msg])]));
+      ].concat(campos, C.shopOpen ? [h('div', { class: 'buy' }, [bt, msg])] : []));
       bt.addEventListener('click', () => {
         let falta = null;
         const escolhas = m.opts.map(o => {
@@ -852,12 +854,12 @@
       box.append(art);
       if (io) io.observe(art);
     });
-    const todo = $('#shopAll'); if (todo) todo.href = C.shop + '/collections/' + C.merchCollection;
     $('#merch').hidden = !merchVisivel().length;
     palcos.loja = () => { const m = merchVisivel()[0]; return m ? foto(m) : elenco(); };
   };
   R.cesto = () => {
     const box = $('#bagLines'); if (!box) return; box.textContent = '';
+    $('#cesto').hidden = !C.shopOpen;
     let total = 0, pecas = 0;
     cesto.forEach(x => {
       const v = VARIANTES[x.id], t = tx('merchItems.' + v.m.key);
