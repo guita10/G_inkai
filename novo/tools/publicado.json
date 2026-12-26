@@ -1,9 +1,10 @@
 {
-"deploy": "6b2fa555f6f503fed00bb650",
+"deploy": "6b2fecaa103e65d4cf3d01e7",
 "ficheiros": {
 "404.html": "a71fcd01112161661ade5e6e5c440faa5af47299",
-"comissoes.html": "27de07fb13a2d73153b7e24943132bd2c79f4d23",
-"dados.js": "5860a5e76e62eb7c8c620700a4bc91c329b398d7",
+"_headers": "fcf04698cd5e73dce01f2f91b6c8ae2080949e47",
+"comissoes.html": "f0bce02839d5bb4fc0b7bef4300740fdd69910f9",
+"dados.js": "fc46a6cf1be19c1545611331070ea27113e193bf",
 "dims.js": "092e6d4e266f106e43483e0542308df9a2ce71af",
 "fonts/OFL-shipporiminchob1.txt": "9746ab0be416432aa36412c7840005f4b77576fe",
 "fonts/OFL-zenkakugothicnew.txt": "f879ec42a53a75c0f83f7e4e537fe2c162007964",
@@ -413,13 +414,14 @@
 "mini/the-witch.webp": "11d8a5d50ce104ec9ced65e8d7f7c7e8698cb7eb",
 "mini/yakura.webp": "f1e883e02c887b71f8ecdecdacc0ff06b960c665",
 "mini/yuta-fanart.webp": "4c6fe9dd8bda356a193f209c2c733f3bd7dddad8",
+"pedido.html": "cbc721304388b36cc5dcac9c582ba5f2f4a3f70d",
 "projeto.html": "ac89b80e9f162cd1495f36549ee195ab160522b9",
 "projetos.html": "eda0985c19a0454826e57e1a992f88b0daa08cec",
 "robots.txt": "baf3595b88a76737c6fb2f0f00f49632e907fb64",
-"site.css": "4ca81ab5252f72f323cfc63f3d150bf333963e37",
-"site.js": "2f8b5ceab5142d62ea52179738bffd8e2990722f",
-"sitemap.xml": "945c1c7d9854f3f7ba7826a7aa1fce7343b490e7",
-"sobre.html": "630f6e2282cd683c6325195fed58ad7b0f80c71b",
+"site.css": "6ed6df3ab5f6a34b6c13f3dd35f2137468e2d887",
+"site.js": "e44478ef74873b44bc3f7ca4c702cfea3bdee885",
+"sitemap.xml": "7225d1cf67a2b961a875f9903a6230b40a7c95d3",
+"sobre.html": "3e2be3070e2818faf91701248abb5702c695399f",
 "trabalho.html": "123502c3085a2b21aefe6378ec7a810ba4d74f6e"
 }
 }
