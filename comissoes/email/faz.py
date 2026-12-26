@@ -7,7 +7,7 @@ PROPOSTA de 26 Dez 2026: a tarefa das comissoes ainda NAO os usa.
 Tabelas e estilos em cada elemento porque o Gmail deita fora o resto. As duas
 imagens vao dentro do email (cid:att0 = logo.png, cid:att1 = faixa.jpg): o
 conector do Gmail apaga imagens com endereco. A faixa e o elenco de Survival of Kings sobre
-ondas (escolha do Frede, 26 Dez 2026); faixa.py redesenha-a. Sem morada nem cidade no rodape
+o 墨 (escolha do Frede, 26 Dez 2026); faixa.py redesenha-a. Sem morada nem cidade no rodape
 (CLAUDE.md, §9.2); precos nunca aqui, so {preco}."""
 import html, pathlib, sys
 
