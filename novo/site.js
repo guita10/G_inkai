@@ -924,6 +924,8 @@
     f.addEventListener('submit', async e => {
       e.preventDefault(); limpa();
       const mau = confere(); if (mau) { dentro(mau)[0].focus(); return; }
+      /* o assunto do aviso que o Frede recebe diz quem e o que: ve-se logo de quem e, e o Gmail nao junta clientes diferentes na mesma conversa */
+      $('#pedAssunto').value = [tx('mailSubject'), $('#f-Nome').value.trim(), $('[name="Formato"]:checked', f).value].join(' · ');
       const bt = $('#pedEnvia'), corta = new AbortController(), t = setTimeout(() => corta.abort(), 20000);
       bt.disabled = true; msg.textContent = tx('pedido.sending');
       let ok = false;

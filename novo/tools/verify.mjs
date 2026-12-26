@@ -904,8 +904,8 @@ async function pedido() {
     chk(meio === `Ana,Half Body,${l === 'en' ? 'PT' : 'EN'}`, `${l}: mudar de lingua a meio nao apaga o que foi escrito`, meio);
     envios.length = 0; resposta = 200; await pg.click('#pedEnvia'); await espera(pg, 300);
     const e = envios[0], ok = await pg.evaluate(() => ({ ok: document.querySelector('#pedOk').innerText, form: document.querySelector('#pedForm').getClientRects().length, foco: document.activeElement.id }));
-    chk(envios.length === 1 && e.get('form-name') === 'pedido-comissao' && e.get('subject') === T.mailSubject && e.get('Idioma') === l.toUpperCase() && e.get('Formato') === 'Half Body' && e.get('email') === 'ana@exemplo.pt' && e.get('bot-field') === '',
-      `${l}: o pedido vai para o proprio dominio, com o formato, o email, a lingua e o assunto`, String(e).slice(0, 80));
+    chk(envios.length === 1 && e.get('form-name') === 'pedido-comissao' && e.get('subject') === `${T.mailSubject} · Ana · Half Body` && e.get('Idioma') === l.toUpperCase() && e.get('Formato') === 'Half Body' && e.get('email') === 'ana@exemplo.pt' && e.get('bot-field') === '',
+      `${l}: o pedido vai para o proprio dominio, com o formato, o email, a lingua e o assunto (com o nome e o formato)`, String(e).slice(0, 80));
     chk(ok.ok.includes(P.okTitle) && !ok.form && ok.foco === 'pedOk', `${l}: depois de enviado, a pagina confirma e o leitor de ecra ouve-o`);
     const largos = [];
     await pg.reload(); await pg.click('#pedEnvia');

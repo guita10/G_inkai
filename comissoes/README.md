@@ -101,15 +101,16 @@ enviar onboarding** e está desligada. Ligar as duas mandaria dois emails.
 
 O botão das comissões leva a `pedido.html`, um formulário que o Netlify recebe
 (Netlify Forms) e reenvia por email para frederico@guitaink.com, com o assunto
-"Pedido de comissão" ou "Commission request". Para funcionar:
+"Pedido de comissão · Nome · Formato" ("Commission request · ..." em inglês). Para funcionar:
 
 1. **Ligar a deteção** em https://app.netlify.com/projects/guita-ink/forms
    ("Enable form detection"), ANTES de arrastar o zip: só conta a partir do
    deploy seguinte.
 2. **Ligar o aviso por email** em Forms > Submission notifications.
-3. **Atualizar a tarefa**: o remetente passa a ser o Netlify
-   (formresponses@netlify.com), por isso o email do cliente é o do campo
-   `email`, nunca o do remetente. Por fazer enquanto esta linha aqui estiver.
+3. **A tarefa** (feito a 26 Dez 2026): quando o remetente é o Netlify
+   (formresponses@netlify.com), lê o cliente das respostas do formulário, nunca
+   do remetente, e trata cada mensagem como um pedido. Os emails diretos
+   continuam como eram. Se os campos do formulário mudarem, muda-se a tarefa.
 
 O email do Netlify (visto a 26 Dez 2026): de `formresponses@netlify.com`, com o
 email do cliente no Reply-To, e cada resposta por baixo do nome do campo
