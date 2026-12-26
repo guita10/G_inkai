@@ -4,17 +4,17 @@ PROPOSTA de 26 Dez 2026: a tarefa das comissoes ainda NAO os usa.
 
     python3 comissoes/email/faz.py <pasta-de-saida>      # aviso.html e aceite.html, com dados de exemplo
 
-Tabelas e estilos em cada elemento porque o Gmail deita fora o resto.
-SEM IMAGENS desde 26 Dez 2026: iam dentro do email (cid:), chegavam inteiras,
-mas a app Gmail do iPad do Frede mostrava o icone partido; e o conector do
-Gmail apaga as imagens com endereco. O selo e o caracter 墨 escrito, em cima
-de azul. A faixa que ele escolheu fica guardada (faixa.py, faixa.jpg).
-Sem morada nem cidade no rodape (CLAUDE.md, 9.2); precos nunca aqui."""
+Tabelas e estilos em cada elemento porque o Gmail deita fora o resto. As duas
+imagens vao dentro do email (cid:att0 = logo.png, cid:att1 = faixa.jpg): o
+conector do Gmail apaga imagens com endereco. A faixa e o elenco de Survival of Kings sobre
+o 墨 (escolha do Frede, 26 Dez 2026); faixa.py redesenha-a. Sem morada nem cidade no rodape
+(CLAUDE.md, §9.2); precos nunca aqui, so {preco}.
+A app Gmail do iPad do Frede mostrou o icone partido no lugar das imagens; no
+telemovel e no browser aparecem (26 Dez 2026). Versao sem imagens: commit 7113088."""
 import html, pathlib, sys
 
 SANS = "font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;"
 SERIF = "font-family:Georgia,'Times New Roman',serif;"
-SELO = "font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP',serif;background:#1558C9;color:#FFFFFF;text-align:center;font-weight:bold;"
 
 
 def linha(k, v):
@@ -34,15 +34,13 @@ def quadro(linhas):
 
 
 def email(lingua, titulo, corpo, rodape):
-    lema = {'pt': 'Ilustração e design de personagens', 'en': 'Illustration and character design'}[lingua]
     return f'''<!DOCTYPE html><html lang="{lingua}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:#E6E8EC">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#E6E8EC"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="max-width:600px">
-<tr><td align="center" bgcolor="#C8D6F0" style="padding:36px 32px 32px;color:#030407"><div style="{SELO}width:72px;height:72px;line-height:72px;font-size:46px;border-radius:19px;margin:0 auto 14px">墨</div>
-<div style="{SERIF}font-size:26px;line-height:32px;font-weight:bold">Guita_Ink</div>
-<div style="{SANS}font-size:14px;line-height:22px">{lema}</div></td></tr>
+<tr><td bgcolor="#F3F4F6"><img src="cid:att1" width="600" height="270" alt="Guita_Ink" style="display:block;width:100%;height:auto;border:0"></td></tr>
 <tr><td style="{SANS}color:#030407;padding:36px 32px 12px"><h1 style="{SERIF}font-size:30px;line-height:36px;font-weight:bold;margin:0 0 20px">{titulo}</h1>{corpo}</td></tr>
-<tr><td align="center" style="{SANS}color:#030407;padding:24px 32px 36px"><p style="{SERIF}font-size:18px;line-height:24px;font-weight:bold;margin:0 0 8px">Guita_Ink</p>
+<tr><td align="center" style="{SANS}color:#030407;padding:24px 32px 36px"><img src="cid:att0" width="48" height="48" alt="Guita_Ink" style="display:block;border:0;margin:0 auto 12px">
+<p style="{SERIF}font-size:18px;line-height:24px;font-weight:bold;margin:0 0 8px">Guita_Ink</p>
 <p style="font-size:14px;line-height:22px;color:#565B64;margin:0">{rodape}</p></td></tr>
 </table></td></tr></table></body></html>'''
 
@@ -55,13 +53,29 @@ def aviso(d):
     return email('pt', f'Novo pedido de {html.escape(d["nome"])}', quadro([linha(k, v or 'Não indicou') for k, v in campos]) + botao('Abrir no Notion', d['notion']), LINKS)
 
 
-def aceite(d):
-    return email('pt', 'A tua comissão está aceite', p(f'Olá {html.escape(d["nome"])},') + p('Obrigado pela confiança. A tua comissão está aceite e já tem lugar na fila.')
-        + quadro([linha('Formato', d['formato']), linha('Valor', d['preco'] + ' €'), linha('Prazo estimado', d['prazo'])])
-        + p('Deixo-te aqui um guia curto com o processo todo: as quatro etapas, o que acontece em cada uma, como funcionam os pagamentos e as alterações.')
-        + botao('Abrir o guia', d['guia']) + p('Partilhei-o com este endereço, por isso abre com a conta que estás a usar.')
-        + p('O próximo passo é meu: entro em contacto contigo para validar a comissão com a informação que me enviaste, para termos a certeza de que estamos os dois alinhados e podemos dar início à comissão.')
-        + p(d['pagamento']) + p('Se entretanto te lembrares de mais alguma referência, manda. Nunca é demais.') + p('Até já,<br>Frede'), LINKS)
+# o texto e o do comissoes/email-onboarding.md, palavra por palavra; se mudar la, muda aqui
+T = {
+    'pt': dict(titulo='A tua comissão está aceite', ola='Olá', obrigado='Obrigado pela confiança. A tua comissão está aceite e já tem lugar na fila.',
+               formato='Formato', valor='Valor', prazo='Prazo estimado', botao='Abrir o guia',
+               guia='Deixo-te aqui um guia curto com o processo todo: as quatro etapas, o que acontece em cada uma, como funcionam os pagamentos e as alterações.',
+               conta='Partilhei-o com este endereço, por isso abre com a conta que estás a usar.',
+               passo='O próximo passo é meu: entro em contacto contigo para validar a comissão com a informação que me enviaste, para termos a certeza de que estamos os dois alinhados e podemos dar início à comissão.',
+               refs='Se entretanto te lembrares de mais alguma referência, manda. Nunca é demais.', fim='Até já,<br>Frede'),
+    'en': dict(titulo='Your commission is confirmed', ola='Hi', obrigado='Thank you for trusting me with this. Your commission is confirmed and has a place in the queue.',
+               formato='Format', valor='Price', prazo='Estimated timeline', botao='Open the guide',
+               guia='Here is a short guide to the whole process: the four stages, what happens at each one, and how payments and revisions work.',
+               conta='I shared it with this address, so open it with the account you are using.',
+               passo='The next step is mine: I will get in touch to confirm the commission against the information you sent, so we are both aligned and can get started on it.',
+               refs='If you remember any more references in the meantime, send them over. There is no such thing as too many.', fim='Talk soon,<br>Frede'),
+}
+
+
+def aceite(d, lingua='pt'):
+    t = T[lingua]
+    # sem preco ou sem prazo no cartao, a linha sai; nunca vai vazia
+    linhas = [linha(t['formato'], d['formato'])] + ([linha(t['valor'], d['preco'] + ' €')] if d['preco'] else []) + ([linha(t['prazo'], d['prazo'])] if d['prazo'] else [])
+    return email(lingua, t['titulo'], p(f'{t["ola"]} {html.escape(d["nome"])},') + p(t['obrigado']) + quadro(linhas) + p(t['guia'])
+        + botao(t['botao'], d['guia']) + p(t['conta']) + p(t['passo']) + p(d['pagamento']) + p(t['refs']) + p(t['fim']), LINKS)
 
 
 if __name__ == '__main__':
@@ -69,3 +83,4 @@ if __name__ == '__main__':
     ex = dict(nome='Ana Exemplo', formato='Half Body', personagem='Uma cavaleira de capa vermelha e espada de prata', refs='', pose='De frente, a olhar por cima do ombro', cores='Azul-escuro e vermelho', data='', uso='Não', lingua='PT', email='ana@exemplo.pt', notion='https://www.notion.so')
     (s / 'aviso.html').write_text(aviso(ex), encoding='utf-8')
     (s / 'aceite.html').write_text(aceite(dict(nome='Ana', formato='Half Body', preco='00', prazo='15 de fevereiro de 2027', guia='https://drive.google.com', pagamento='Depois dessa validação, começo pelo esboço e envio-to para aprovares. Quando o aprovares, envio-te um link para pagares metade do valor; a outra metade fica para antes de te enviar o ficheiro final. Daí em diante só avanço depois do teu OK em cada etapa, para podermos corrigir cedo se algo não for como imaginavas.')), encoding='utf-8')
+    (s / 'aceite-en.html').write_text(aceite(dict(nome='Anna', formato='Half Body', preco='00', prazo='15 February 2027', guia='https://drive.google.com', pagamento='Once that is settled, I start with the sketch and send it over for your approval. When you approve it, I will send you a link to pay half of the price; the other half comes before I send you the final file. From there I only move on once you have said yes to each stage, so we can fix things early if anything is off.'), 'en'), encoding='utf-8')
