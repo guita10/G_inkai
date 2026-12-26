@@ -14,6 +14,16 @@ cópia legível. Atualizado a 22 Nov 2026 (Frede: "acerta o email pelo PDF"):
 o parágrafo do pagamento passou a depender do formato, como no PDF e nos
 Termos. Antes pedia um sinal de 50% antes do esboço em todos os formatos.
 
+**Desde 26 Dez 2026 o email vai desenhado** (Frede): as personagens com o 墨 no
+topo, os dados do cartão num quadro e o guia em PDF anexado, sem links (o
+conector do Gmail troca-os por google.com/url e o cliente via um aviso de
+redirecionamento). Monta-o `email/faz.py --cliente`, que a tarefa descarrega
+deste repositório num commit fixo e confere pelo sha256: mudar o ficheiro aqui
+não muda o email, é preciso atualizar também o prompt da tarefa. Se a montagem
+falhar (por exemplo, se o repositório passar a privado), a tarefa envia o texto
+simples abaixo, com o link. A frase do guia, no desenhado, é "Segue em anexo um
+guia curto…" / "I have attached a short guide…", e a do link e da conta saem.
+
 Escolhe-se PT ou EN pela propriedade **Idioma** do cartão. Sem ela, PT.
 
 ---

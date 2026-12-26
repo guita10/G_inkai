@@ -1,6 +1,9 @@
 """faz.py — os dois emails desenhados: o aviso (para o Frede) e a aceitacao (para o cliente).
 
-PROPOSTA de 26 Dez 2026: a tarefa das comissoes ainda NAO os usa.
+O de aceitacao e o que a tarefa diaria das comissoes envia desde 26 Dez 2026: ela
+descarrega este ficheiro e as duas imagens de um commit fixo (com o sha256), por
+isso mudar aqui NAO muda o email; e preciso atualizar o prompt da tarefa.
+O aviso (para o Frede) ainda e so proposta.
 
     python3 comissoes/email/faz.py <pasta-de-saida>      # aviso.html e aceite.html, com dados de exemplo
 
@@ -14,7 +17,7 @@ telemovel e no browser aparecem (26 Dez 2026). Versao sem imagens: commit 711308
 Sem links no email do cliente: o conector do Gmail troca-os por google.com/url e
 quem toca ve um aviso de redirecionamento (Frede, telemovel, 26 Dez 2026). O guia
 vai em PDF anexado, e o rodape diz o site e o Instagram em texto."""
-import html, pathlib, sys
+import html, json, pathlib, sys
 
 SANS = "font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;"
 SERIF = "font-family:Georgia,'Times New Roman',serif;"
@@ -73,17 +76,62 @@ T = {
 }
 
 
-def aceite(d, lingua='pt'):
-    t = T[lingua]
-    # sem preco ou sem prazo no cartao, a linha sai; nunca vai vazia
-    linhas = [linha(t['formato'], d['formato'])] + ([linha(t['valor'], d['preco'] + ' €')] if d['preco'] else []) + ([linha(t['prazo'], d['prazo'])] if d['prazo'] else [])
-    return email(lingua, t['titulo'], p(f'{t["ola"]} {html.escape(d["nome"])},') + p(t['obrigado']) + quadro(linhas) + p(t['guia'])
-        + p(t['passo']) + p(d['pagamento']) + p(t['refs']) + p(t['fim']), RODAPE_TEXTO)
+TUDO = 'Headshot / Bust'
+METADE = ('Half Body', 'Full Body', 'Character Sheet')
+PAGAMENTO = {
+    'pt': dict(tudo='Depois dessa validação, envio-te um link para pagares a peça de uma vez só, antes de começar. É com esse pagamento que a peça entra em produção: começo pelo esboço e envio-to para aprovares. Daí em diante só avanço depois do teu OK em cada etapa, para podermos corrigir cedo se algo não for como imaginavas.',
+               metade='Depois dessa validação, começo pelo esboço e envio-to para aprovares. Quando o aprovares, envio-te um link para pagares metade do valor; a outra metade fica para antes de te enviar o ficheiro final. Daí em diante só avanço depois do teu OK em cada etapa, para podermos corrigir cedo se algo não for como imaginavas.',
+               outro='Depois dessa validação, combinamos o pagamento como o guia explica para o teu formato, e começo pelo esboço, que te envio para aprovares. Daí em diante só avanço depois do teu OK em cada etapa, para podermos corrigir cedo se algo não for como imaginavas.'),
+    'en': dict(tudo='Once that is settled, I will send you a link to pay for the piece in one go, before I start. That payment is what puts the piece into production: I start with the sketch and send it over for your approval. From there I only move on once you have said yes to each stage, so we can fix things early if anything is off.',
+               metade='Once that is settled, I start with the sketch and send it over for your approval. When you approve it, I will send you a link to pay half of the price; the other half comes before I send you the final file. From there I only move on once you have said yes to each stage, so we can fix things early if anything is off.',
+               outro='Once that is settled, we will sort out payment as the guide explains for your format, and I start with the sketch, which I send over for your approval. From there I only move on once you have said yes to each stage, so we can fix things early if anything is off.'),
+}
+MESES = {'pt': 'janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'.split(),
+         'en': 'January February March April May June July August September October November December'.split()}
+
+
+def preco_txt(v, lingua):
+    if v in (None, ''):
+        return ''
+    v = float(v)
+    t = str(int(v)) if v == int(v) else f'{v:.2f}'
+    return t.replace('.', ',') if lingua == 'pt' else t
+
+
+def prazo_txt(v, lingua):
+    if not v:
+        return ''
+    a, m, d = (int(x) for x in v[:10].split('-'))
+    return f'{d} de {MESES["pt"][m - 1]} de {a}' if lingua == 'pt' else f'{d} {MESES["en"][m - 1]} {a}'
+
+
+def aceite(c):
+    """c = os campos do cartao: nome, idioma (PT/EN), produto, preco (numero), prazo (AAAA-MM-DD);
+    qualquer um pode vir vazio. Devolve (assunto, html, texto simples)."""
+    lingua = 'en' if (c.get('idioma') or '').upper() == 'EN' else 'pt'
+    t, nome, produto = T[lingua], (c.get('nome') or '').strip(), (c.get('produto') or '').strip()
+    preco, prazo = preco_txt(c.get('preco'), lingua), prazo_txt(c.get('prazo'), lingua)
+    # campo vazio no cartao, a linha sai; as tres vazias, sai o quadro inteiro
+    campos = [(k, v) for k, v in ((t['formato'], produto), (t['valor'], preco and preco + ' €'), (t['prazo'], prazo)) if v]
+    pag = PAGAMENTO[lingua]['tudo' if produto == TUDO else 'metade' if produto in METADE else 'outro']
+    ola = f'{t["ola"]} {nome},' if nome else t['ola'] + ','
+    corpo = (p(html.escape(ola)) + p(t['obrigado']) + (quadro([linha(k, v) for k, v in campos]) if campos else '')
+             + p(t['guia']) + p(t['passo']) + p(pag) + p(t['refs']) + p(t['fim']))
+    blocos = [ola, t['obrigado']] + (['\n'.join(f'{k}: {v}' for k, v in campos)] if campos else []) + [
+        t['guia'], t['passo'], pag, t['refs'], t['fim'].replace('<br>', '\n'), 'Guita_Ink · frederico@guitaink.com · @guita_ink']
+    return t['titulo'] + ' · Guita_Ink', email(lingua, t['titulo'], corpo, RODAPE_TEXTO), '\n\n'.join(blocos) + '\n'
 
 
 if __name__ == '__main__':
+    if sys.argv[1] == '--cliente':      # faz.py --cliente dados.json <pasta>: o que a tarefa diaria corre
+        s = pathlib.Path(sys.argv[3])
+        assunto, h, txt = aceite(json.loads(pathlib.Path(sys.argv[2]).read_text(encoding='utf-8')))
+        (s / 'email.html').write_text(h, encoding='utf-8')
+        (s / 'email.txt').write_text(txt, encoding='utf-8')
+        print(assunto)
+        sys.exit()
     s = pathlib.Path(sys.argv[1])
     ex = dict(nome='Ana Exemplo', formato='Half Body', personagem='Uma cavaleira de capa vermelha e espada de prata', refs='', pose='De frente, a olhar por cima do ombro', cores='Azul-escuro e vermelho', data='', uso='Não', lingua='PT', email='ana@exemplo.pt', notion='https://www.notion.so')
     (s / 'aviso.html').write_text(aviso(ex), encoding='utf-8')
-    (s / 'aceite.html').write_text(aceite(dict(nome='Ana', formato='Half Body', preco='00', prazo='15 de fevereiro de 2027', pagamento='Depois dessa validação, começo pelo esboço e envio-to para aprovares. Quando o aprovares, envio-te um link para pagares metade do valor; a outra metade fica para antes de te enviar o ficheiro final. Daí em diante só avanço depois do teu OK em cada etapa, para podermos corrigir cedo se algo não for como imaginavas.')), encoding='utf-8')
-    (s / 'aceite-en.html').write_text(aceite(dict(nome='Anna', formato='Half Body', preco='00', prazo='15 February 2027', pagamento='Once that is settled, I start with the sketch and send it over for your approval. When you approve it, I will send you a link to pay half of the price; the other half comes before I send you the final file. From there I only move on once you have said yes to each stage, so we can fix things early if anything is off.'), 'en'), encoding='utf-8')
+    for f, c in (('aceite', dict(nome='Ana', idioma='PT')), ('aceite-en', dict(nome='Anna', idioma='EN'))):
+        (s / (f + '.html')).write_text(aceite(dict(c, produto='Half Body', preco=0, prazo='2027-02-15'))[1].replace('>0 €<', '>00 €<'), encoding='utf-8')
