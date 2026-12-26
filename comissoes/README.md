@@ -115,8 +115,9 @@ O email do Netlify (visto a 26 Dez 2026): de `formresponses@netlify.com`, com o
 email do cliente no Reply-To, e cada resposta por baixo do nome do campo
 ("Formato:" numa linha, "Full Body" na seguinte). As respostas escritas usam a
 **etiqueta do html**, não o `name`: com as etiquetas vazias, o nome, o email e a
-personagem não vinham. Corrigido em `pedido.html`, só conta depois de publicado;
-os pedidos anteriores estão completos em Forms, no Netlify.
+personagem não vinham. Corrigido e publicado no mesmo dia (deploy `6b2ff8ea`), e
+confirmado com um pedido de teste. **O Gmail junta avisos com o mesmo assunto na
+mesma conversa**: cada mensagem é um pedido, a tarefa tem de as ler uma a uma.
 
 Campos: `Formato` (Headshot / Bust, Half Body, Full Body, Character Sheet),
 `Nome`, `email`, `Personagem`, `Referencias`, `Pose`, `Cores`, `Data`,
