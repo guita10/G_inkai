@@ -5,7 +5,7 @@ Copia o site novo para uma pasta de trabalho, estraga UMA coisa de cada vez
 trocado, um texto diferente do site atual...) e confirma que o verify.mjs
 falha, e falha no teste certo. Um teste que nunca falhou nao prova nada.
 
-    python3 novo/tools/bugs-plantados.py . /tmp/plantado          # os 50
+    python3 novo/tools/bugs-plantados.py . /tmp/plantado          # os 55
     python3 novo/tools/bugs-plantados.py . /tmp/plantado 3 10     # so esses
 
 A pasta de trabalho tem de se chamar "plantado" e ficar FORA do repositorio:
@@ -101,10 +101,11 @@ BUGS = [
     ('um pedido que falhou diz que foi enviado', lambda: troca('site.js', "      if (!ok) {\n        msg", "      if (false) {\n        msg"), 'se o envio falhar diz-se'),
     ('o email mal escrito passa', lambda: troca('site.js', "|| x.validity.valid)) return false;", "|| true)) return false;"), 'email mal escrito'),
     ('mudar de lingua apaga o que foi escrito', lambda: troca('site.js', "    if (f._liga) { limpa();", "    if (f._liga) { f.reset(); limpa();"), 'mudar de lingua a meio'),
+    ('uma etiqueta do formulario vazia no html (a resposta perde-se no email do Netlify)', lambda: troca('pedido.html', '>Personagem</span>', '></span>'), 'etiqueta ja vem escrita'),
 ]
 
 PARTES = [1, 1, 1, 3, 3, 1, 4, 3, 3, 3, 6, 6, 2, 2, 7, 7, 7, 3, 1, 4, 4, 3, 1, 1, 1, 1, 4, 4, 4, 5, 7, 6, 6, 3, 6,
-          8, 8, 8, 8, 8, 8, 1, 8, 8, 8, 6, 6, 4, 6, 1, 6, 6, 6, 6]      # em que parte do verify.mjs cada bug e apanhado
+          8, 8, 8, 8, 8, 8, 1, 8, 8, 8, 6, 6, 4, 6, 1, 6, 6, 6, 6, 6]      # em que parte do verify.mjs cada bug e apanhado
 assert len(PARTES) == len(BUGS)
 assert trab.name == 'plantado' and raiz not in trab.parents and trab != raiz, 'a pasta de trabalho tem de se chamar "plantado" e ficar fora do repositorio'
 so = sys.argv[3:]

@@ -111,6 +111,13 @@ O botão das comissões leva a `pedido.html`, um formulário que o Netlify receb
    (formresponses@netlify.com), por isso o email do cliente é o do campo
    `email`, nunca o do remetente. Por fazer enquanto esta linha aqui estiver.
 
+O email do Netlify (visto a 26 Dez 2026): de `formresponses@netlify.com`, com o
+email do cliente no Reply-To, e cada resposta por baixo do nome do campo
+("Formato:" numa linha, "Full Body" na seguinte). As respostas escritas usam a
+**etiqueta do html**, não o `name`: com as etiquetas vazias, o nome, o email e a
+personagem não vinham. Corrigido em `pedido.html`, só conta depois de publicado;
+os pedidos anteriores estão completos em Forms, no Netlify.
+
 Campos: `Formato` (Headshot / Bust, Half Body, Full Body, Character Sheet),
 `Nome`, `email`, `Personagem`, `Referencias`, `Pose`, `Cores`, `Data`,
 `Uso_comercial` (Sim / Nao), `Idioma` (EN / PT). O Netlify filtra spam: um

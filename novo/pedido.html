@@ -60,6 +60,10 @@
   <a class="back" data-go="comissoes.html" href="comissoes.html"><span aria-hidden="true">← </span><span data-t="commTitle"></span></a>
   <h1 class="page-title" id="pedT" data-t="commCta"></h1>
   <p class="lead" id="pedIntro" data-t="pedido.intro"></p>
+  <!-- As etiquetas trazem aqui uma palavra fixa (Nome, Email...): o Netlify le este
+       ficheiro e e com ela que escreve cada resposta no email do aviso. Vazias, as
+       sete respostas escritas perdiam-se no email (26 Dez 2026). O site.js troca-as
+       logo pela pergunta na lingua certa; a tarefa das comissoes le estas. -->
   <form class="pedido" id="pedForm" name="pedido-comissao" method="POST" data-netlify="true" netlify-honeypot="bot-field" novalidate>
     <input type="hidden" name="form-name" value="pedido-comissao">
     <input type="hidden" name="subject" id="pedAssunto" value="Commission request">
@@ -72,19 +76,19 @@
         <label class="chip"><input type="radio" name="Formato" value="Full Body" required><span data-t="tiers.full.name"></span></label>
         <label class="chip"><input type="radio" name="Formato" value="Character Sheet" required><span data-t="tiers.sheet.name"></span></label>
       </div></fieldset>
-    <div class="field" data-campo="Nome"><label for="f-Nome"><span data-t="pedido.name"></span></label>
+    <div class="field" data-campo="Nome"><label for="f-Nome"><span data-t="pedido.name">Nome</span></label>
       <input id="f-Nome" name="Nome" type="text" maxlength="200" autocomplete="name" required></div>
-    <div class="field" data-campo="email"><label for="f-email"><span data-t="pedido.email"></span></label>
+    <div class="field" data-campo="email"><label for="f-email"><span data-t="pedido.email">Email</span></label>
       <input id="f-email" name="email" type="email" maxlength="200" autocomplete="email" required></div>
-    <div class="field" data-campo="Personagem"><label for="f-Personagem"><span data-t="pedido.character"></span></label>
+    <div class="field" data-campo="Personagem"><label for="f-Personagem"><span data-t="pedido.character">Personagem</span></label>
       <textarea id="f-Personagem" name="Personagem" rows="3" maxlength="1000" required></textarea></div>
-    <div class="field" data-campo="Referencias"><label for="f-Referencias"><span data-t="pedido.refs"></span> <span class="opc" data-t="pedido.optional"></span></label>
+    <div class="field" data-campo="Referencias"><label for="f-Referencias"><span data-t="pedido.refs">Referencias</span> <span class="opc" data-t="pedido.optional"></span></label>
       <textarea id="f-Referencias" name="Referencias" rows="3" maxlength="1000"></textarea></div>
-    <div class="field" data-campo="Pose"><label for="f-Pose"><span data-t="pedido.pose"></span> <span class="opc" data-t="pedido.optional"></span></label>
+    <div class="field" data-campo="Pose"><label for="f-Pose"><span data-t="pedido.pose">Pose</span> <span class="opc" data-t="pedido.optional"></span></label>
       <input id="f-Pose" name="Pose" type="text" maxlength="200"></div>
-    <div class="field" data-campo="Cores"><label for="f-Cores"><span data-t="pedido.colours"></span> <span class="opc" data-t="pedido.optional"></span></label>
+    <div class="field" data-campo="Cores"><label for="f-Cores"><span data-t="pedido.colours">Cores</span> <span class="opc" data-t="pedido.optional"></span></label>
       <input id="f-Cores" name="Cores" type="text" maxlength="200"></div>
-    <div class="field" data-campo="Data"><label for="f-Data"><span data-t="pedido.date"></span> <span class="opc" data-t="pedido.optional"></span></label>
+    <div class="field" data-campo="Data"><label for="f-Data"><span data-t="pedido.date">Data</span> <span class="opc" data-t="pedido.optional"></span></label>
       <input id="f-Data" name="Data" type="text" maxlength="200"></div>
     <fieldset class="opt field" data-campo="Uso_comercial"><legend><span data-t="pedido.commercial"></span> <span class="opc" data-t="pedido.optional"></span></legend>
       <div class="chips">

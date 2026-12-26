@@ -871,6 +871,9 @@ async function pedido() {
   chk(form.length === 1 && /name="pedido-comissao"/.test(form[0]) && /method="POST"/.test(form[0]) && /data-netlify="true"/.test(form[0]) && /netlify-honeypot="bot-field"/.test(form[0])
     && nomes === 'form-name subject Idioma bot-field Formato Nome email Personagem Referencias Pose Cores Data Uso_comercial',
     'o html tem o formulario que o Netlify regista, com os nomes que a tarefa das comissoes le', nomes);
+  /* o Netlify da a cada resposta, no email do aviso, o nome da etiqueta ESCRITA no html: vazia ou repetida, a resposta perde-se */
+  const etiquetas = [...html.matchAll(/<label for="f-\w+">(.*?)<\/label>/g)].map(m => m[1].replace(/<[^>]*>/g, '').trim()).join(' ');
+  chk(etiquetas === 'Nome Email Personagem Referencias Pose Cores Data', 'cada etiqueta ja vem escrita no html, para as respostas chegarem no email do Netlify', etiquetas);
   const FORMATOS = ['Headshot / Bust', 'Half Body', 'Full Body', 'Character Sheet'];      // os valores de Produto no Notion
   for (const l of ['en', 'pt']) {
     const T = CONFIG.i18n[l], P = T.pedido, pg = await pagina('pedido.html?lang=' + l, { vp: { width: 390, height: 844 }, toque: true });
