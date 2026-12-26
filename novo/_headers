@@ -1,0 +1,11 @@
+# Cabecalhos que o Netlify junta a cada resposta (26 Dez 2026).
+# Os tres primeiros: ninguem mete o site dentro de outra pagina, o browser nao
+# adivinha tipos de ficheiro, e os outros sites so ficam a saber o dominio.
+# Sem CSP de proposito: precisa de testes proprios (docs/seguranca-2026-11-24.md).
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+# As letras nao mudam: quem volta nao as pede outra vez durante 30 dias.
+/fonts/*
+  Cache-Control: public, max-age=2592000

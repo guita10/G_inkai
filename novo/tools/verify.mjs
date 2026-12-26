@@ -11,7 +11,7 @@
  * COMO CORRER (da raiz do repositorio)
  *     node novo/tools/verify.mjs             # tudo
  *     node novo/tools/verify.mjs --rapido    # salta o CLS em linha lenta (o mais demorado)
- *     node novo/tools/verify.mjs --so 3,6    # so essas partes (1 a 8)
+ *     node novo/tools/verify.mjs --so 3,6    # so essas partes (1 a 9)
  *     node novo/tools/verify.mjs --pasta X   # testa outra copia do site (para os bugs plantados)
  *
  *   Sai com codigo 1 se alguma coisa falhar. Nao precisa de instalar nada.
@@ -86,6 +86,11 @@ function medeJpeg(f) {
 /* ============================================================ 1. sem browser */
 function estatico() {
   tit('1. Ficheiros e conteudo');
+
+  /* o _headers do Netlify: um ficheiro de texto que se perde sem dar erro nenhum */
+  const cab = existsSync(join(PASTA, '_headers')) ? le('_headers') : '';
+  chk(/^\/\*$/m.test(cab) && ['X-Frame-Options: DENY', 'X-Content-Type-Options: nosniff', 'Referrer-Policy: strict-origin-when-cross-origin'].every(x => cab.includes('\n  ' + x)),
+    'o _headers vai no site, com os tres cabecalhos de seguranca');
 
   for (const f of ['dados.js', 'dims.js', 'site.js']) {
     let e = null;
@@ -968,8 +973,19 @@ async function resto() {
     const v = await cls(url, vp, false);
     chk(v < 0.01, `CLS ${url.split('?')[0]} ${vp.width}px`, v.toFixed(4));
   }
+}
+
+/* ============================================================ 9. a pagina nao salta numa linha lenta */
+/* Estava no fim da parte 7 e demorava mais do que tudo o resto junto. Sozinha (26 Dez 2026), as
+   quatro paginas podem correr ao mesmo tempo em quatro processos: --so 9 --pagina 0 (a 3). */
+const LENTAS = [['index.html?lang=en', { width: 1440, height: 900 }], ['trabalho.html?lang=pt', { width: 1440, height: 900 }],
+  ['trabalho.html?lang=en', { width: 390, height: 844 }], ['loja.html?lang=pt', { width: 1440, height: 900 }]];
+async function linhaLenta() {
+  tit('9. Linha lenta (400 kbps)');
   if (RAPIDO) { console.log('  (--rapido: o CLS em linha lenta ficou por medir)'); return; }
-  for (const [url, vp] of medidas.slice(0, 4)) {
+  const qual = arg('--pagina');
+  if (qual !== null && !LENTAS[qual]) { mau('--pagina vai de 0 a ' + (LENTAS.length - 1), qual); return; }
+  for (const [url, vp] of qual === null ? LENTAS : [LENTAS[qual]]) {
     const vs = [];
     for (let i = 0; i < 3; i++) vs.push(await cls(url, vp, true));      // tres vezes: um salto destes nem sempre aparece
     chk(Math.max(...vs) < 0.02, `CLS em linha lenta (400 kbps) ${url.split('?')[0]} ${vp.width}px`, vs.map(v => v.toFixed(4)).join(' / '));
@@ -1247,6 +1263,7 @@ try {
   if (corre(6)) { await loja(); await lojaFechada(); }
   if (corre(7)) await resto();
   if (corre(8)) await estatisticas();
+  if (corre(9)) await linhaLenta();
 } catch (e) {
   mau('o teste parou a meio', e.stack.split('\n').slice(0, 4).join(' '));
 }

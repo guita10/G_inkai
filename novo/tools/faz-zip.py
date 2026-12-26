@@ -38,7 +38,7 @@ DIREITOS_ASCII = 'Copyright Frederico Guita (Guita_Ink)'
 SITE = 'https://guitaink.com/'
 
 # o que vai para o ar
-FICHEIROS = sorted(f.name for f in NOVO.iterdir() if f.is_file() and f.suffix in ('.html', '.css', '.js', '.txt', '.xml'))
+FICHEIROS = sorted(f.name for f in NOVO.iterdir() if f.is_file() and (f.suffix in ('.html', '.css', '.js', '.txt', '.xml') or f.name == '_headers'))
 PASTAS = ['mini', 'images', 'fonts']
 
 

@@ -259,6 +259,8 @@ a Etsy e sites parecidos tiram cópias roubadas quando se denunciam.
       verify.mjs       os testes
       bugs-plantados.py  estraga uma cópia de propósito, para provar que os testes apanham
       faz-zip.py       o zip para o Netlify, com o nome do Frede dentro de cada imagem
+      publica.py       tudo de uma vez: conteúdo, zip, testes no próprio zip, e o que mudou desde o que está no ar
+      publicado.json   as impressões dos ficheiros que estão no ar (escrito pelo publica.py --no-ar)
       mockups-printful.py  põe os mockups da Printful em merch/, no fundo da loja
       merch-fotos.py   as fotos da loja, uma por desenho e cor, e as miniaturas dos botões
 
@@ -374,11 +376,12 @@ em "Estatísticas do site".
 
 ## Pôr uma versão nova no ar
 
-O zip faz-se com
-`python3 novo/tools/faz-zip.py <pasta>`: segue os atalhos para `images/` e
-`fonts/`, deixa de fora `tools/` e este README, e escreve o nome do Frede
-em cada imagem. Para o testar, descompacta-o numa pasta vazia e corre
-`node novo/tools/verify.mjs --pasta <essa pasta>`. O Netlify serve as
+Um comando faz tudo: `python3 novo/tools/publica.py <pasta fora do
+repositório>`. Copia o conteúdo, faz o zip (com o nome do Frede em cada
+imagem, sem `tools/` nem este README), descompacta-o, corre todos os testes
+nessa cópia e diz que ficheiros mudaram desde o que está no ar. Só se manda
+ao Frede um zip que ele diga que está PRONTO. Depois de o Netlify confirmar,
+`publica.py --no-ar <zip> <id do deploy>` guarda o que ficou no ar. O Netlify serve as
 páginas novas sem configuração nenhuma: o Frede arrasta o zip para o
 projeto `guita-ink` no Netlify (Deploys, a zona de largar ficheiros). Enviar
 a partir de uma sessão do Claude pelo Netlify foi recusado pela verificação
