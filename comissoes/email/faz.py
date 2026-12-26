@@ -4,15 +4,17 @@ PROPOSTA de 26 Dez 2026: a tarefa das comissoes ainda NAO os usa.
 
     python3 comissoes/email/faz.py <pasta-de-saida>      # aviso.html e aceite.html, com dados de exemplo
 
-Tabelas e estilos em cada elemento porque o Gmail deita fora o resto. As duas
-imagens vao dentro do email (cid:att0 = logo.png, cid:att1 = faixa.jpg): o
-conector do Gmail apaga imagens com endereco. A faixa e o elenco de Survival of Kings sobre
-o 墨 (escolha do Frede, 26 Dez 2026); faixa.py redesenha-a. Sem morada nem cidade no rodape
-(CLAUDE.md, §9.2); precos nunca aqui, so {preco}."""
+Tabelas e estilos em cada elemento porque o Gmail deita fora o resto.
+SEM IMAGENS desde 26 Dez 2026: iam dentro do email (cid:), chegavam inteiras,
+mas a app Gmail do iPad do Frede mostrava o icone partido; e o conector do
+Gmail apaga as imagens com endereco. O selo e o caracter 墨 escrito, em cima
+de azul. A faixa que ele escolheu fica guardada (faixa.py, faixa.jpg).
+Sem morada nem cidade no rodape (CLAUDE.md, 9.2); precos nunca aqui."""
 import html, pathlib, sys
 
 SANS = "font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;"
 SERIF = "font-family:Georgia,'Times New Roman',serif;"
+SELO = "font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif CJK JP',serif;background:#1558C9;color:#FFFFFF;text-align:center;font-weight:bold;"
 
 
 def linha(k, v):
@@ -32,13 +34,15 @@ def quadro(linhas):
 
 
 def email(lingua, titulo, corpo, rodape):
+    lema = {'pt': 'Ilustração e design de personagens', 'en': 'Illustration and character design'}[lingua]
     return f'''<!DOCTYPE html><html lang="{lingua}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:#E6E8EC">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#E6E8EC"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="max-width:600px">
-<tr><td bgcolor="#F3F4F6"><img src="cid:att1" width="600" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>
+<tr><td align="center" bgcolor="#C8D6F0" style="padding:36px 32px 32px;color:#030407"><div style="{SELO}width:72px;height:72px;line-height:72px;font-size:46px;border-radius:19px;margin:0 auto 14px">墨</div>
+<div style="{SERIF}font-size:26px;line-height:32px;font-weight:bold">Guita_Ink</div>
+<div style="{SANS}font-size:14px;line-height:22px">{lema}</div></td></tr>
 <tr><td style="{SANS}color:#030407;padding:36px 32px 12px"><h1 style="{SERIF}font-size:30px;line-height:36px;font-weight:bold;margin:0 0 20px">{titulo}</h1>{corpo}</td></tr>
-<tr><td align="center" style="{SANS}color:#030407;padding:24px 32px 36px"><img src="cid:att0" width="48" height="48" alt="Guita_Ink" style="display:block;border:0;margin:0 auto 12px">
-<p style="{SERIF}font-size:18px;line-height:24px;font-weight:bold;margin:0 0 8px">Guita_Ink</p>
+<tr><td align="center" style="{SANS}color:#030407;padding:24px 32px 36px"><p style="{SERIF}font-size:18px;line-height:24px;font-weight:bold;margin:0 0 8px">Guita_Ink</p>
 <p style="font-size:14px;line-height:22px;color:#565B64;margin:0">{rodape}</p></td></tr>
 </table></td></tr></table></body></html>'''
 
