@@ -354,6 +354,8 @@ window.CONFIG = {
       seriesOf: "Pieces in this project",
       a11ySkipContent: "Skip to content",
       shopSoon: "Opening soon",
+      commPick: "Which format would you like?",
+      commPickMissing: "Choose a format first.",
       deckRows: {
         back: "Card back",
         spades: "Spades",
@@ -537,6 +539,8 @@ window.CONFIG = {
       seriesOf: "Peças deste projeto",
       a11ySkipContent: "Saltar para o conteúdo",
       shopSoon: "Abre em breve",
+      commPick: "Que formato queres?",
+      commPickMissing: "Escolhe primeiro um formato.",
       deckRows: { back: "Verso", spades: "Espadas", hearts: "Copas", diamonds: "Ouros", clubs: "Paus", jokers: "Jokers" },
       consentLabel: "Cookies e estatísticas de visitas",
       consentText: "Posso contar as visitas com o Google Analytics? Usa cookies e diz-me que páginas e peças são vistas. Não o uso para anúncios. Se disseres que não, não é enviado nada ao Google.",

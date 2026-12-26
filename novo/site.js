@@ -881,6 +881,16 @@
     fab.dataset.n = pecas;
     fab.classList.toggle('on', tem && !R.cesto.aVista);
   };
+  /* o formato do pedido (26 Dez 2026): nos testes do Frede o campo "Formato (...)"
+     do email ficou sempre por preencher. Agora escolhe-se na pagina, e o email
+     abre com "Formato: Meio corpo". Sem escolha, o botao diz o que falta, como o
+     tamanho na loja. O formato fica escolhido ao mudar de lingua. */
+  let formato = '';
+  function linkPedido() {
+    const t = formato && tx('tiers.' + formato);
+    const corpo = t ? tx('mailBody').replace(/^(Format\w*) \([^)]*\): $/m, (_, et) => `${et}: ${t.name}`) : tx('mailBody');
+    return `mailto:${C.email}?subject=${encodeURIComponent(tx('mailSubject'))}&body=${encodeURIComponent(corpo)}`;
+  }
   R.comissoes = () => {
     const b = $('#commBadge');
     b.textContent = tx(C.commissionsOpen ? 'commOpen' : 'commClosed');
@@ -888,8 +898,25 @@
     const l = $('#tiers'); l.textContent = '';
     C.tiers.forEach(x => { const t = tx('tiers.' + x.key); if (t) l.append(h('li', { class: 'tier' }, [h('h3', { text: t.name }), h('p', { text: t.desc })])); });
     const a = $('#commCta');
-    a.href = `mailto:${C.email}?subject=${encodeURIComponent(tx('mailSubject'))}&body=${encodeURIComponent(tx('mailBody'))}`;
+    a.href = linkPedido();
     a.hidden = !C.commissionsOpen;
+    const msg = $('#commMsg'), linha = h('div', { class: 'chips' }), caixa = $('#commPick');
+    msg.className = 'msg'; msg.textContent = '';
+    caixa.textContent = ''; caixa.hidden = msg.hidden = !C.commissionsOpen;
+    C.tiers.forEach(x => {
+      const t = tx('tiers.' + x.key); if (!t) return;
+      const i = h('input', { type: 'radio', name: 'formato', value: x.key });
+      i.checked = x.key === formato;
+      i.addEventListener('change', () => { formato = x.key; a.href = linkPedido(); msg.className = 'msg'; msg.textContent = ''; });
+      linha.append(h('label', { class: 'chip' }, [i, h('span', { text: t.name })]));
+    });
+    caixa.append(h('fieldset', { class: 'opt' }, [h('legend', { text: tx('commPick') }), linha]));
+    a.onclick = e => {
+      if (formato) return;
+      e.preventDefault(); e.stopPropagation();              // nao abre o email, e nao conta como pedido nas estatisticas
+      msg.className = 'msg bad'; msg.textContent = tx('commPickMissing');
+      $('input', caixa).focus();
+    };
     const m = $('#commMail'); m.textContent = C.email; m.href = 'mailto:' + C.email;
     palcos.comissoes = elenco;
   };

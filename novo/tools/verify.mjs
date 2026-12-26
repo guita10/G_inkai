@@ -814,6 +814,22 @@ async function loja() {
       `${l}: comissoes com os quatro formatos e nenhum preco`, c.tiers.join(' · '));
     chk(c.cta === `mailto:${CONFIG.email}?subject=${encodeURIComponent(T.mailSubject)}&body=${encodeURIComponent(T.mailBody)}`, `${l}: o botao das comissoes abre o email com as perguntas ja escritas`);
     chk(c.palco === 'deco' && c.lr === CONFIG.livroReclamacoes, `${l}: nas comissoes, o elenco no palco e o Livro de Reclamacoes no rodape`);
+    /* o formato escolhe-se na pagina e vai escrito no email (26 Dez 2026) */
+    await pc.evaluate(() => { window._abre = 0; document.addEventListener('click', e => { if (e.target.closest('#commCta')) { window._abre++; e.preventDefault(); } }); });
+    await pc.click('#commCta'); await espera(pc, 60);
+    const sem = await pc.evaluate(() => ({ abre: window._abre, msg: document.querySelector('#commMsg').textContent, foco: document.activeElement.name, sel: document.querySelectorAll('#commPick input:checked').length }));
+    chk(sem.abre === 0 && sem.msg === T.commPickMissing && sem.foco === 'formato' && sem.sel === 0, `${l}: sem formato escolhido o email nao abre, e a pagina diz porque`, sem.msg);
+    const maus = [];
+    for (const x of CONFIG.tiers) {
+      await pc.check(`#commPick input[value="${x.key}"]`, { force: true });
+      const corpo = decodeURIComponent((await pc.getAttribute('#commCta', 'href')).split('&body=')[1]);
+      const quer = T.mailBody.split('\n').map(s => /^Format/.test(s) ? `${l === 'pt' ? 'Formato' : 'Format'}: ${T.tiers[x.key].name}` : s).join('\n');
+      if (corpo !== quer) maus.push(x.key);
+    }
+    await pc.click('#commCta'); await espera(pc, 60);
+    const com = await pc.evaluate(() => ({ abre: window._abre, msg: document.querySelector('#commMsg').textContent }));
+    chk(!maus.length && com.abre === 1 && !com.msg, `${l}: cada formato escolhido vai escrito no email, e o resto do pedido fica igual`, maus.join(', '));
+    chk(!pc.erros.length && !(await textoTodo(pc)).includes('—'), `${l}: a escolha do formato sem erros nem travessoes`, pc.erros[0] || '');
     await pc.fecha();
     chk(!(await textoTodo(pg)).includes('—'), `${l}: nenhum travessao no que se le ou ouve`);
 
@@ -1135,6 +1151,7 @@ async function estatisticas() {
     await pg.fecha();
 
     const pc = await abre('comissoes.html?lang=en', { escolha: 'sim' });
+    await pc.click('#commCta'); await pc.check('#commPick input[value="half"]', { force: true });      // o primeiro clique, sem formato, nao conta
     await pc.click('#commCta'); await pc.click('#commMail'); await espera(pc, 100);
     const leads = (await eventos(pc)).filter(x => x.nome === 'generate_lead');
     chk(igual(leads.map(x => x.lead_source), ['commission_button', 'email_link']) && leads.every(x => x.page_type === 'comissoes'),

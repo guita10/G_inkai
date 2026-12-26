@@ -736,6 +736,12 @@ novo/           a SECOND, new version of the site, built from scratch beside
                   minimum subtotal 25 EUR), below that the Printful rates. The
                   site does not say so: §9.2 forbids naming a country, and a
                   line saying it waits for Frede's word
+                  THE FORMAT PICKER since 26 Dec 2026: on comissoes.html the
+                  visitor picks one of the four formats and the email opens with
+                  "Format: Half body" written; without a pick the button says
+                  so and opens nothing. The daily commissions task reads that line
+                  (its prompt expects "Format"/"Formato", then the colon): change
+                  the wording in both places or not at all
                   ANALYTICS since 14 Dec 2026 (Frede: "adapta o site para usar o
                   Google Analytics"): Google Analytics 4, OFF until he pastes the
                   measurement ID into `analytics.id` in dados.js (copia-dados.cjs

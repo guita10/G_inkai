@@ -324,6 +324,9 @@ main>#lojaHead{padding-bottom:clamp(24px,4vh,40px)}
 .tier:last-child{border-bottom:1px solid var(--hair)}
 .tier h3{font-family:var(--f-disp);font-weight:700;font-size:1.125rem;line-height:1.3}
 .tier p{font-size:.875rem;color:var(--bone-dim);max-width:46ch}
+.comm-pick{margin-top:24px}
+.comm-pick .opt{margin-bottom:0}
+#commMsg{margin-top:10px}
 .comm-art{display:none}
 .ask{margin-top:14px}
 .ask a{text-underline-offset:4px}

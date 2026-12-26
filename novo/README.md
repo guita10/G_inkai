@@ -23,7 +23,7 @@ sua página, com o seu endereço:
 | `projetos.html` | os quatro projetos, o destacado primeiro, cada um com a sua série | a capa |
 | `projeto.html?p=...` | um projeto (como antes; o "voltar" leva aos projetos) | a peça escolhida da série |
 | `loja.html` | o merch e o cesto, e no fim o caminho para as comissões | a fotografia do produto |
-| `comissoes.html` | os quatro formatos e o pedido por email | o elenco do Survival of Kings |
+| `comissoes.html` | os quatro formatos; escolhe-se um e o email abre com ele escrito | o elenco do Survival of Kings |
 | `sobre.html` | a carta, o percurso e o contacto | uma das seis peças do início |
 
 A barra é a mesma em todas, com as seis páginas, e marca aquela onde se
