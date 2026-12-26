@@ -12,6 +12,7 @@ skills-lock.json
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/grill-me/
+!.claude/skills/consultor/
 !.claude/skills/ui-ux-pro-max/
 !.claude/skills/design-taste-frontend/
 # installed by: npx skills add emilkowalski/skill --skill '*' --agent claude-code --copy -y

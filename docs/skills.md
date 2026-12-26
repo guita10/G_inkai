@@ -7,6 +7,12 @@ of a skill before using it.** All of them rank BELOW `CLAUDE.md` and
 
 ```
 .claude/skills/ skills for Claude sessions; not served
+  consultor/      written here for Frede (26 Dec 2026), not copied: the
+                  business and career adviser he calls with /consultor. Reads
+                  the facts (Notion, Shopify, Gmail, Drive, CONFIG), gives one
+                  verdict, executes nothing. Its memory is the Notion page
+                  "Decisões do negócio (consultor)", because this repo is
+                  public: never write amounts, clients or decisions here
   grill-me/       "grill me": one multiple-choice question at a time about a
                   plan, until every decision is made. From
                   github.com/RobMitt/grill-me-skill, copied unchanged
