@@ -60,7 +60,8 @@ e para os serviços à volta, e não para um diff.
    Claude. O `merch/README.md` diz que o Shopify foi buscar as fotos ao
    endereço público do GitHub: as que lá estão já são cópias do Shopify; as
    próximas (os mockups da Printful) teriam de ir por upload.
-5. **Limitar a tarefa das comissões aos três conectores de que precisa**
+5. **FEITO a 26 Dez 2026** (tarefa nova, ver `comissoes/README.md`).
+   **Limitar a tarefa das comissões aos três conectores de que precisa**
    (Gmail, Notion, Google Drive). A atualização de uma tarefa não muda os
    conectores: é preciso criar uma nova e desligar esta (o id muda).
 6. **Cabeçalhos de segurança no site**: hoje só há HSTS. Um ficheiro

@@ -24,8 +24,8 @@ an agent to keep me updated and suggest better solutions".
    para o `novo/`. Já ninguém vê o antigo desde 18 Nov. Passar o conteúdo
    para o `novo/dados.js` e arquivar a raiz poupava metade das regras e dos
    testes. É um trabalho para fazer com calma, depois de a loja abrir.
-4. **A tarefa das comissões** corre uma vez por dia, às 9h, com todos os
-   conectores ligados. Precisa de três.
+4. **A tarefa das comissões**: FEITO no mesmo dia. Uma tarefa nova só com
+   Gmail, Notion e Drive; a antiga ficou desligada.
 5. **O formulário das comissões** é um email já escrito, com as opções entre
    parênteses. Convém ver se um cliente a sério o preenche ou o manda em
    branco; até lá, não mexer.
