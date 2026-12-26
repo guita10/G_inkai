@@ -10,7 +10,10 @@ conector do Gmail apaga imagens com endereco. A faixa e o elenco de Survival of 
 o 墨 (escolha do Frede, 26 Dez 2026); faixa.py redesenha-a. Sem morada nem cidade no rodape
 (CLAUDE.md, §9.2); precos nunca aqui, so {preco}.
 A app Gmail do iPad do Frede mostrou o icone partido no lugar das imagens; no
-telemovel e no browser aparecem (26 Dez 2026). Versao sem imagens: commit 7113088."""
+telemovel e no browser aparecem (26 Dez 2026). Versao sem imagens: commit 7113088.
+Sem links no email do cliente: o conector do Gmail troca-os por google.com/url e
+quem toca ve um aviso de redirecionamento (Frede, telemovel, 26 Dez 2026). O guia
+vai em PDF anexado, e o rodape diz o site e o Instagram em texto."""
 import html, pathlib, sys
 
 SANS = "font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;"
@@ -53,18 +56,18 @@ def aviso(d):
     return email('pt', f'Novo pedido de {html.escape(d["nome"])}', quadro([linha(k, v or 'Não indicou') for k, v in campos]) + botao('Abrir no Notion', d['notion']), LINKS)
 
 
+RODAPE_TEXTO = 'guitaink.com &nbsp;·&nbsp; @guita_ink'
+
 # o texto e o do comissoes/email-onboarding.md, palavra por palavra; se mudar la, muda aqui
 T = {
     'pt': dict(titulo='A tua comissão está aceite', ola='Olá', obrigado='Obrigado pela confiança. A tua comissão está aceite e já tem lugar na fila.',
-               formato='Formato', valor='Valor', prazo='Prazo estimado', botao='Abrir o guia',
-               guia='Deixo-te aqui um guia curto com o processo todo: as quatro etapas, o que acontece em cada uma, como funcionam os pagamentos e as alterações.',
-               conta='Partilhei-o com este endereço, por isso abre com a conta que estás a usar.',
+               formato='Formato', valor='Valor', prazo='Prazo estimado',
+               guia='Segue em anexo um guia curto com o processo todo: as quatro etapas, o que acontece em cada uma, como funcionam os pagamentos e as alterações.',
                passo='O próximo passo é meu: entro em contacto contigo para validar a comissão com a informação que me enviaste, para termos a certeza de que estamos os dois alinhados e podemos dar início à comissão.',
                refs='Se entretanto te lembrares de mais alguma referência, manda. Nunca é demais.', fim='Até já,<br>Frede'),
     'en': dict(titulo='Your commission is confirmed', ola='Hi', obrigado='Thank you for trusting me with this. Your commission is confirmed and has a place in the queue.',
-               formato='Format', valor='Price', prazo='Estimated timeline', botao='Open the guide',
-               guia='Here is a short guide to the whole process: the four stages, what happens at each one, and how payments and revisions work.',
-               conta='I shared it with this address, so open it with the account you are using.',
+               formato='Format', valor='Price', prazo='Estimated timeline',
+               guia='I have attached a short guide to the whole process: the four stages, what happens at each one, and how payments and revisions work.',
                passo='The next step is mine: I will get in touch to confirm the commission against the information you sent, so we are both aligned and can get started on it.',
                refs='If you remember any more references in the meantime, send them over. There is no such thing as too many.', fim='Talk soon,<br>Frede'),
 }
@@ -75,12 +78,12 @@ def aceite(d, lingua='pt'):
     # sem preco ou sem prazo no cartao, a linha sai; nunca vai vazia
     linhas = [linha(t['formato'], d['formato'])] + ([linha(t['valor'], d['preco'] + ' €')] if d['preco'] else []) + ([linha(t['prazo'], d['prazo'])] if d['prazo'] else [])
     return email(lingua, t['titulo'], p(f'{t["ola"]} {html.escape(d["nome"])},') + p(t['obrigado']) + quadro(linhas) + p(t['guia'])
-        + botao(t['botao'], d['guia']) + p(t['conta']) + p(t['passo']) + p(d['pagamento']) + p(t['refs']) + p(t['fim']), LINKS)
+        + p(t['passo']) + p(d['pagamento']) + p(t['refs']) + p(t['fim']), RODAPE_TEXTO)
 
 
 if __name__ == '__main__':
     s = pathlib.Path(sys.argv[1])
     ex = dict(nome='Ana Exemplo', formato='Half Body', personagem='Uma cavaleira de capa vermelha e espada de prata', refs='', pose='De frente, a olhar por cima do ombro', cores='Azul-escuro e vermelho', data='', uso='Não', lingua='PT', email='ana@exemplo.pt', notion='https://www.notion.so')
     (s / 'aviso.html').write_text(aviso(ex), encoding='utf-8')
-    (s / 'aceite.html').write_text(aceite(dict(nome='Ana', formato='Half Body', preco='00', prazo='15 de fevereiro de 2027', guia='https://drive.google.com', pagamento='Depois dessa validação, começo pelo esboço e envio-to para aprovares. Quando o aprovares, envio-te um link para pagares metade do valor; a outra metade fica para antes de te enviar o ficheiro final. Daí em diante só avanço depois do teu OK em cada etapa, para podermos corrigir cedo se algo não for como imaginavas.')), encoding='utf-8')
-    (s / 'aceite-en.html').write_text(aceite(dict(nome='Anna', formato='Half Body', preco='00', prazo='15 February 2027', guia='https://drive.google.com', pagamento='Once that is settled, I start with the sketch and send it over for your approval. When you approve it, I will send you a link to pay half of the price; the other half comes before I send you the final file. From there I only move on once you have said yes to each stage, so we can fix things early if anything is off.'), 'en'), encoding='utf-8')
+    (s / 'aceite.html').write_text(aceite(dict(nome='Ana', formato='Half Body', preco='00', prazo='15 de fevereiro de 2027', pagamento='Depois dessa validação, começo pelo esboço e envio-to para aprovares. Quando o aprovares, envio-te um link para pagares metade do valor; a outra metade fica para antes de te enviar o ficheiro final. Daí em diante só avanço depois do teu OK em cada etapa, para podermos corrigir cedo se algo não for como imaginavas.')), encoding='utf-8')
+    (s / 'aceite-en.html').write_text(aceite(dict(nome='Anna', formato='Half Body', preco='00', prazo='15 February 2027', pagamento='Once that is settled, I start with the sketch and send it over for your approval. When you approve it, I will send you a link to pay half of the price; the other half comes before I send you the final file. From there I only move on once you have said yes to each stage, so we can fix things early if anything is off.'), 'en'), encoding='utf-8')
