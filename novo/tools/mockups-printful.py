@@ -51,6 +51,27 @@ def monta(png, ocupa):
     return f.convert('RGB')
 
 
+def grupo(pasta):
+    """a capa do Art Print no Shopify: as tres folhas lado a lado, sem moldura"""
+    W, H, alt = 3000, 1700, 1240
+    f = fundo().resize((W, H))
+    ims = []
+    for n in (1, 2, 3):
+        im = Image.open(pasta / f'print-oc-0{n}.png').convert('RGBA')
+        im = im.crop(im.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox())
+        ims.append(im.resize((round(im.width * alt / im.height), alt), Image.LANCZOS))
+    vao = 90
+    x = (W - sum(i.width for i in ims) - 2 * vao) // 2
+    for im in ims:
+        y = (H - alt) // 2
+        m = Image.new('L', (W, H), 0)
+        m.paste(im.getchannel('A').point(lambda v: v * 34 // 100), (x, y + 14))
+        so = Image.new('RGBA', (W, H), (60, 52, 40, 0)); so.putalpha(m.filter(ImageFilter.GaussianBlur(20)))
+        f.alpha_composite(so); f.alpha_composite(im, (x, y))
+        x += im.width + vao
+    return f.convert('RGB')
+
+
 def main():
     pasta = Path(sys.argv[1])
     nomes = [f'{p}-{d}-{c}' for p in ('tshirt', 'hoodie') for d in ('queen', 'monk', 'sumo') for c in ('black', 'white')]
@@ -62,6 +83,7 @@ def main():
         sai = RAIZ / 'merch' / ('oc-prints' if n.startswith('print') else 'drop-01') / f'{n}.jpg'
         monta(pasta / f'{n}.png', OCUPA[n.split('-')[0]]).save(sai, quality=90, optimize=True, progressive=True)
         print(sai.relative_to(RAIZ))
+    grupo(pasta).save(RAIZ / 'merch' / 'oc-prints' / 'prints-oc.jpg', quality=90, optimize=True, progressive=True)
     # as capas de 800 px (campo `src` do CONFIG), com a mesma escolha de sempre
     for capa, n in (('tshirt', 'drop-01/tshirt-queen-black'), ('hoodie', 'drop-01/hoodie-monk-black'), ('print', 'oc-prints/print-oc-01')):
         Image.open(RAIZ / 'merch' / f'{n}.jpg').resize((800, 800), Image.LANCZOS).save(
