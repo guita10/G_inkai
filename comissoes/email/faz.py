@@ -59,7 +59,8 @@ def aviso(d):
     return email('pt', f'Novo pedido de {html.escape(d["nome"])}', quadro([linha(k, v or 'Não indicou') for k, v in campos]) + botao('Abrir no Notion', d['notion']), LINKS)
 
 
-RODAPE_TEXTO = 'guitaink.com &nbsp;·&nbsp; @guita_ink'
+# sem o endereco do site: o Gmail transforma-o num link que passa pelo google.com/url
+RODAPE_TEXTO = '@guita_ink'
 
 # o texto e o do comissoes/email-onboarding.md, palavra por palavra; se mudar la, muda aqui
 T = {
