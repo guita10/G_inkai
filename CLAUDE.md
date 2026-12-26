@@ -716,7 +716,8 @@ novo/           a SECOND, new version of the site, built from scratch beside
                   photos of the real garment (Printful's mockup API, then
                   novo/tools/mockups-printful.py; the print is a bare sheet,
                   never in a frame: no frame is sold). Stickers are still
-                  drawn. Shopify keeps its own copies of the old pictures
+                  drawn. Shopify has its own copies, swapped to the same photos on
+                  26 Dec 2026 (fileUpdate, so the variants keep their links)
                   THE SHOP IS CLOSED since 26 Dec 2026 ("Opening soon"), because
                   Shopify still has its password: shopOpen is false in the root's
                   index.html and loja.html. novo/'s shop then shows the products
