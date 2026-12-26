@@ -6,8 +6,8 @@ PROPOSTA de 26 Dez 2026: a tarefa das comissoes ainda NAO os usa.
 
 Tabelas e estilos em cada elemento porque o Gmail deita fora o resto. As duas
 imagens vao dentro do email (cid:att0 = logo.png, cid:att1 = faixa.jpg): o
-conector do Gmail apaga imagens com endereco. A faixa e The Witch, Angela e OC 01
-(escolha do Frede, 26 Dez 2026), inteiras e so originais; faixa.py redesenha-a. Sem morada nem cidade no rodape
+conector do Gmail apaga imagens com endereco. A faixa e o elenco de Survival of Kings sobre
+ondas (escolha do Frede, 26 Dez 2026); faixa.py redesenha-a. Sem morada nem cidade no rodape
 (CLAUDE.md, §9.2); precos nunca aqui, so {preco}."""
 import html, pathlib, sys
 
@@ -35,7 +35,7 @@ def email(lingua, titulo, corpo, rodape):
     return f'''<!DOCTYPE html><html lang="{lingua}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:0;background:#E6E8EC">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#E6E8EC"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#FFFFFF" style="max-width:600px">
-<tr><td bgcolor="#030407"><img src="cid:att1" width="600" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>
+<tr><td bgcolor="#F3F4F6"><img src="cid:att1" width="600" alt="" style="display:block;width:100%;height:auto;border:0"></td></tr>
 <tr><td style="{SANS}color:#030407;padding:36px 32px 12px"><h1 style="{SERIF}font-size:30px;line-height:36px;font-weight:bold;margin:0 0 20px">{titulo}</h1>{corpo}</td></tr>
 <tr><td align="center" style="{SANS}color:#030407;padding:24px 32px 36px"><img src="cid:att0" width="48" height="48" alt="Guita_Ink" style="display:block;border:0;margin:0 auto 12px">
 <p style="{SERIF}font-size:18px;line-height:24px;font-weight:bold;margin:0 0 8px">Guita_Ink</p>
