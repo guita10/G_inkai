@@ -75,7 +75,9 @@ def main():
         a = np.asarray(im).astype(int)
         grande = quadrado(im, caixa_peca(a), 1.14).resize((LADO, LADO), Image.LANCZOS)
         grande.save(SAI / (nome + '.jpg'), quality=84, optimize=True, progressive=True)
-        mini = quadrado(im, caixa_arte(a), 1.12).resize((LADO_MINI, LADO_MINI), Image.LANCZOS)
+        # na t-shirt a folga e menor: com 1.12 o Sumo, que e o mais largo, apanhava
+        # uma risca do fundo ao lado da peca
+        mini = quadrado(im, caixa_arte(a), 1.02 if nome.startswith('tshirt') else 1.12).resize((LADO_MINI, LADO_MINI), Image.LANCZOS)
         mini.save(MINI / (nome + '.jpg'), quality=82, optimize=True)
         print(f'{nome}: {(SAI / (nome + ".jpg")).stat().st_size // 1024} KB, mini {(MINI / (nome + ".jpg")).stat().st_size // 1024} KB')
 

@@ -185,6 +185,11 @@ diferentes… as imagens parecem muito básicas e pouco cativantes".
   dobrada) vêm da Printful: o Frede gera-as lá e põe-as no Drive, em
   `Site [Imagens]/Loja (mockups da Printful)`; entram em `merch/` com os
   mesmos nomes e corre-se o `merch-fotos.py` outra vez.
+  **Desde 26 Dez 2026** a roupa e os prints já são as fotografias da Printful
+  (a peça verdadeira com o ficheiro de impressão), geradas pela API dela e
+  montadas por `tools/mockups-printful.py`. O print deixou de aparecer numa
+  moldura preta, que não vem com ele. Os autocolantes continuam desenhados:
+  no mockup da Printful ficam pequenos e com pouca nitidez.
 
 ## Duas coisas que são decisão do Frede
 
@@ -254,6 +259,7 @@ a Etsy e sites parecidos tiram cópias roubadas quando se denunciam.
       verify.mjs       os testes
       bugs-plantados.py  estraga uma cópia de propósito, para provar que os testes apanham
       faz-zip.py       o zip para o Netlify, com o nome do Frede dentro de cada imagem
+      mockups-printful.py  põe os mockups da Printful em merch/, no fundo da loja
       merch-fotos.py   as fotos da loja, uma por desenho e cor, e as miniaturas dos botões
 
 ## Enquanto os dois sites existirem

@@ -712,6 +712,11 @@ novo/           a SECOND, new version of the site, built from scratch beside
                   novo/tools/merch-fotos.py, named by `foto` in loja.html's
                   CONFIG ("tshirt-{design}-{colour}"); verify.mjs checks every
                   combination has its files and that a choice swaps them
+                  Since 26 Dec 2026 the clothes and prints are Printful's own
+                  photos of the real garment (Printful's mockup API, then
+                  novo/tools/mockups-printful.py; the print is a bare sheet,
+                  never in a frame: no frame is sold). Stickers are still
+                  drawn. Shopify keeps its own copies of the old pictures
                   THE SHOP IS CLOSED since 26 Dec 2026 ("Opening soon"), because
                   Shopify still has its password: shopOpen is false in the root's
                   index.html and loja.html. novo/'s shop then shows the products

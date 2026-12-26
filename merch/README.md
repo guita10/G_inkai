@@ -32,3 +32,10 @@ poe-nos em `Site [Imagens]/Loja (mockups da Printful)`
 (`tshirt-queen-black.jpg`, `print-oc-01.jpg`...), quadrados, corre-se o
 `merch-fotos.py` e, se o fundo nao for liso, revê-se o recorte (ele procura
 a peca pela diferenca para a cor das pontas de cada linha).
+
+**Desde 26 Dez 2026** as t-shirts, as sweats e os prints sao os mockups da
+Printful, pedidos a API dela (estilos 849, 1563 e 30094, com a estampa
+ajustada a area de impressao, como na encomenda de amostra) e montados pelo
+`novo/tools/mockups-printful.py`. Os desenhos de Setembro estao no historico
+do git. O Shopify guarda copias suas: so muda quando alguem as trocar la.
+Autocolantes, porta-chaves e edicao limitada continuam desenhados.
