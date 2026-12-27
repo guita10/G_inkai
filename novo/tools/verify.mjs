@@ -599,6 +599,14 @@ async function ecras() {
       return { centro: Math.abs(f.left - (innerWidth - f.right)) < 1.5 && Math.abs(c.left - f.left) < 1.5 && Math.abs(c.right - f.right) < 1.5, dentro: f.top >= 60 && f.bottom <= document.querySelector('#nav').getBoundingClientRect().top, fit: getComputedStyle(i).objectFit, palco: getComputedStyle(document.querySelector('#stage')).display }; });
     chk(h.dentro && h.fit === 'contain' && h.palco === 'none', `${l}, 390x844: sem palco, e a peca da abertura inteira no primeiro ecra (acima da barra de baixo)`);
     chk(h.centro, `${l}, 390x844: a peca da abertura e a legenda estao ao centro`);
+    /* com as barras do Safari o ecra tem menos altura: a peca nao pode encolher por isso */
+    const baixo = [];
+    for (const [w, a] of [[390, 664], [360, 640], [430, 740]]) { await pg.setViewportSize({ width: w, height: a }); const x = await pg.evaluate(() => Math.round(document.querySelector('#heroM').getBoundingClientRect().width)); if (x < w * .85) baixo.push(`${w}x${a}: ${x}px`); }
+    await pg.setViewportSize({ width: 600, height: 700 });      // aqui a peca e mais estreita do que a coluna: tem de ficar ao meio
+    const meio = await pg.evaluate(() => { const f = document.querySelector('#heroM').getBoundingClientRect(); return [Math.round(f.left), Math.round(innerWidth - f.right)]; });
+    chk(Math.abs(meio[0] - meio[1]) < 2 && meio[0] > 60, `${l}, 600px: a peca da abertura e a legenda estao ao centro`, meio.join(' / '));
+    await pg.setViewportSize(P);
+    chk(!baixo.length, `${l}: num telemovel com as barras do browser a vista, a peca ocupa a largura da coluna`, baixo.join(' | '));
     await pg.locator('#flip .fr').nth(2).tap(); await espera(pg, 200);
     const cap = await pg.textContent('#heroCap');
     chk(cap.includes(CONFIG.artworks.find(a => a.src === CONFIG.heroArt[2]).label) && cap.includes('3 / 6'), `${l}: tocar numa moldura troca a peca e a legenda`, cap);
@@ -807,7 +815,7 @@ async function loja() {
 
     /* as comissoes, na sua pagina */
     const pc = await pagina('comissoes.html?lang=' + l);
-    const c = await pc.evaluate(() => ({ tiers: [...document.querySelectorAll('#tiers .tier h3')].map(x => x.textContent), cta: document.querySelector('#commCta').getAttribute('href'),
+    const c = await pc.evaluate(() => ({ tiers: [...document.querySelectorAll('#tiers .tier h2')].map(x => x.textContent), cta: document.querySelector('#commCta').getAttribute('href'),
       comm: document.querySelector('#comissoes').innerText, badge: document.querySelector('#commBadge').textContent, palco: GI.palco() && GI.palco().kind,
       lr: (document.querySelector('#footLR') || {}).href }));
     chk(igual(c.tiers, CONFIG.tiers.map(x => T.tiers[x.key].name)) && !/€|\d\s?%|\$/.test(c.comm) && c.badge === T[CONFIG.commissionsOpen ? 'commOpen' : 'commClosed'],
@@ -892,6 +900,10 @@ async function pedido() {
     const erroEmail = await pg.evaluate(() => [...document.querySelectorAll('.field .msg')].map(m => m.textContent));
     chk(!envios.length && igual(erroEmail, [P.badEmail]), `${l}: um email mal escrito nao passa`, erroEmail.join(' | '));
     await pg.fill('#f-email', 'ana@exemplo.pt');
+    /* o rascunho: recarregar, ou ir a outra pagina e voltar, nao apaga nada */
+    const escrito = () => pg.evaluate(() => [document.querySelector('#f-Nome').value, document.querySelector('#f-email').value, document.querySelector('#f-Personagem').value, (document.querySelector('[name="Formato"]:checked') || {}).value].join('|'));
+    await pg.reload(); const r1 = await escrito(); await pg.click('.back'); await pg.waitForSelector('#commCta'); await pg.click('#commCta'); await pg.waitForSelector('#pedForm'); const r2 = await escrito();
+    chk(r1 === 'Ana|ana@exemplo.pt|Uma maga\nde azul|Half Body' && r2 === r1, `${l}: recarregar ou sair e voltar nao apaga o que foi escrito`, JSON.stringify([r1, r2]));
     /* falha: nada se perde, e o email leva o que foi escrito */
     resposta = 0; await pg.click('#pedEnvia'); await espera(pg, 250);
     const f = await pg.evaluate(() => ({ m: document.querySelector('#pedMsg').textContent, a: document.querySelector('#pedMail').getClientRects().length, h: decodeURIComponent(document.querySelector('#pedMail').href), n: document.querySelector('#f-Nome').value, d: document.querySelector('#pedEnvia').disabled }));
@@ -907,6 +919,10 @@ async function pedido() {
     chk(envios.length === 1 && e.get('form-name') === 'pedido-comissao' && e.get('subject') === `${T.mailSubject} · Ana · Half Body` && e.get('Idioma') === l.toUpperCase() && e.get('Formato') === 'Half Body' && e.get('email') === 'ana@exemplo.pt' && e.get('bot-field') === '',
       `${l}: o pedido vai para o proprio dominio, com o formato, o email, a lingua e o assunto (com o nome e o formato)`, String(e).slice(0, 80));
     chk(ok.ok.includes(P.okTitle) && !ok.form && ok.foco === 'pedOk', `${l}: depois de enviado, a pagina confirma e o leitor de ecra ouve-o`);
+    const fim = await pg.evaluate(() => [document.querySelector('#pedPara').textContent, sessionStorage.getItem('gi-pedido'), document.querySelector('#pedT').getClientRects().length]);
+    await pg.click('#lang'); await espera(pg, 100); const outra = await pg.textContent('#pedPara'); await pg.click('#lang'); await espera(pg, 100);
+    const okTo = x => CONFIG.i18n[x].pedido.okTo.replace('{email}', 'ana@exemplo.pt').replace('{meu}', CONFIG.email);
+    chk(fim[0] === okTo(l) && outra === okTo(l === 'en' ? 'pt' : 'en') && !fim[1] && !fim[2], `${l}: depois de enviado, diz para que email vai a resposta e o rascunho apaga-se`, fim.join(' | '));
     const largos = [];
     await pg.reload(); await pg.click('#pedEnvia');
     for (let w = 320; w <= 1600; w += 80) { await pg.setViewportSize({ width: w, height: 900 }); const x = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (x > 0) largos.push(`${w}: ${x}`); }

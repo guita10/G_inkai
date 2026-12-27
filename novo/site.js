@@ -886,7 +886,7 @@
     b.textContent = tx(C.commissionsOpen ? 'commOpen' : 'commClosed');
     b.classList.toggle('off', !C.commissionsOpen);
     const l = $('#tiers'); l.textContent = '';
-    C.tiers.forEach(x => { const t = tx('tiers.' + x.key); if (t) l.append(h('li', { class: 'tier' }, [h('h3', { text: t.name }), h('p', { text: t.desc })])); });
+    C.tiers.forEach(x => { const t = tx('tiers.' + x.key); if (t) l.append(h('li', { class: 'tier' }, [h('h2', { text: t.name }), h('p', { text: t.desc })])); });
     const a = $('#commCta');
     a.hidden = !C.commissionsOpen;                 // o caminho para o pedido.html vem do data-go
     const m = $('#commMail'); m.textContent = C.email; m.href = 'mailto:' + C.email;
@@ -918,9 +918,19 @@
       dentro(c).forEach(r => { r.setAttribute('aria-invalid', 'true'); r.setAttribute('aria-describedby', id); });
       return true;
     })[0];
-    if (f._liga) { limpa(); campos().forEach(certo); return; }      // mudou so a lingua: o que esta escrito fica
+    /* para onde vai a resposta: um email mal escrito mas possivel (gmial.com) so se descobre a le-lo */
+    const para = () => { if (f._para) $('#pedPara').textContent = tx('pedido.okTo').replace('{meu}', C.email).replace('{email}', () => f._para); };
+    if (f._liga) { limpa(); campos().forEach(certo); para(); return; }      // mudou so a lingua: o que esta escrito fica
     f._liga = true;
-    f.addEventListener('input', e => { const c = e.target.closest('.field'); if (c) certo(c); });
+    /* o rascunho: recarregar ou ir ver outra pagina nao apaga o que esta escrito. Fica so
+       neste separador do browser (sessionStorage) e apaga-se quando o pedido e enviado */
+    const RASC = 'gi-pedido', escritos = () => campos().flatMap(dentro);
+    const guarda = () => { try { sessionStorage.setItem(RASC, JSON.stringify(escritos().filter(x => (x.type === 'radio' ? x.checked : x.value)).map(x => [x.name, x.value]))); } catch (e) {} };
+    try {
+      const g = JSON.parse(sessionStorage.getItem(RASC) || '[]');
+      escritos().forEach(x => { const v = g.find(p => p[0] === x.name); if (v) { if (x.type === 'radio') x.checked = x.value === v[1]; else x.value = v[1]; } });
+    } catch (e) {}
+    f.addEventListener('input', e => { const c = e.target.closest('.field'); if (c) certo(c); guarda(); });
     f.addEventListener('submit', async e => {
       e.preventDefault(); limpa();
       const mau = confere(); if (mau) { dentro(mau)[0].focus(); return; }
@@ -940,7 +950,9 @@
         $('#pedMail').href = porEmail(new FormData(f)); $('#pedPorEmail').hidden = false;
         return;
       }
-      f.reset(); f.hidden = true; $('#pedIntro').hidden = true;
+      f._para = $('#f-email').value.trim(); para();
+      try { sessionStorage.removeItem(RASC); } catch (x) {}
+      f.reset(); f.hidden = true; $('#pedIntro').hidden = true; $('#pedT').hidden = true;
       const o = $('#pedOk'); o.hidden = false; o.focus(); scrollTo(0, 0);
       EST.pedido();
     });

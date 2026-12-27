@@ -378,7 +378,8 @@ window.CONFIG = {
         byEmail: "Send it by email",
         privacy: "I use what you write here only to reply and to work on your commission. The form is delivered by Netlify, which hosts this site.",
         okTitle: "Request sent",
-        okText: "Thank you. I will reply by email with the price and the timeline."
+        okText: "Thank you. I will reply by email with the price and the timeline.",
+        okTo: "My reply goes to {email}. If that address is not right, write to me at {meu}."
       },
       deckRows: {
         back: "Card back",
@@ -587,7 +588,8 @@ window.CONFIG = {
         byEmail: "Enviar por email",
         privacy: "Uso o que escreveres aqui só para te responder e trabalhar na tua comissão. O formulário é entregue pelo Netlify, que aloja este site.",
         okTitle: "Pedido enviado",
-        okText: "Obrigado. Respondo por email com o valor e o prazo."
+        okText: "Obrigado. Respondo por email com o valor e o prazo.",
+        okTo: "A resposta vai para {email}. Se o endereço não estiver certo, escreve-me para {meu}."
       },
       deckRows: { back: "Verso", spades: "Espadas", hearts: "Copas", diamonds: "Ouros", clubs: "Paus", jokers: "Jokers" },
       consentLabel: "Cookies e estatísticas de visitas",
