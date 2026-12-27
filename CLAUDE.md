@@ -958,7 +958,8 @@ and every suggestion in this document.
    art (Chainsaw Man, including Kon, the Fox Devil; Attack on Titan; Jujutsu
    Kaisen; One Piece, including the One Piece Deck's Ace of Hearts; Dragon
    Ball, the Duelo collab; Clair and ArkEvil; and Italy, Spain and Silen,
-   other artists' characters, all confirmed by Frede) and carry
+   other artists' characters, credited by handle in their titles, all
+   confirmed by Frede) and carry
    `cat:"fanart"`. Fan art means *not an original*, whatever the label says:
    Kon, Duelo, Clair and ArkEvil sat in Character design until a review in
    September 2026. A collab is marked with
