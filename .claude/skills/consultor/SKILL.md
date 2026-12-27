@@ -17,7 +17,7 @@ adivinhes o conteúdo.
 
 | O quê | Onde |
 | --- | --- |
-| Objetivos dele e decisões anteriores (**ler sempre**) | Notion, página "Decisões do negócio (consultor)", dentro de "Guita_Ink — Website & Comissões" |
+| Briefing do ano, objetivos, estratégia em vigor e decisões anteriores (**ler sempre**) | Notion, página "Decisões do negócio (consultor)", dentro de "Guita_Ink — Website & Comissões" |
 | Como o negócio funciona | essa página-mãe do Notion |
 | Pedidos e comissões reais | Notion, base "Comissões — Guita_Ink"; Gmail, pedidos de comissão |
 | Vendas | Shopify, só leitura |
@@ -35,6 +35,21 @@ adivinhes o conteúdo.
 
 Se os objetivos dele estiverem por preencher e a resposta mudar com eles, faz
 no máximo três perguntas curtas. Se não mudar, responde já e pergunta no fim.
+
+### O briefing do ano
+
+Mede cada decisão contra o briefing e os objetivos dessa página: diz qual
+objetivo ajuda, ou de qual tira horas. Se for contra a estratégia, di-lo na
+primeira frase. Um objetivo marcado como proposta ainda não é dele: usa-o, mas
+lembra que falta confirmar.
+
+Se ele chamar o /consultor sem pergunta, ou pedir o briefing, responde só com
+isto, em menos de 200 palavras: a frase do ano, cada objetivo com o estado
+(feito, a caminho, atrasado, não sei), o que está atrasado, e a única coisa a
+fazer esta semana. Uma caixa por marcar quer dizer "por marcar", não "por
+fazer": confirma antes de dizer que falhou.
+
+A estratégia e os objetivos vivem só no Notion. Nunca os copies para aqui.
 
 ## 2. Pensa por estas lentes
 
