@@ -426,7 +426,7 @@ were by him:
   (§9.5); if a name is a camera or app default (`IMG_6211`, `Ilustração sem
   título`), import nothing from that file and ask him for the title.
 - **Its place on the wall**: an original or a sketch (including a collab
-  original) goes after the last of the intro's six originals (today Spain),
+  original) goes after the last of the intro's six originals (today Espírito),
   before Clair and the Survival of Kings cast; one whose title names
   Survival of Kings goes after the cast; fan art (including a collab fan
   art) goes at the end of the list. Never into the opening twelve
@@ -954,10 +954,11 @@ A Figma file will not know about the constraints in §9. Those outrank it.
 These are Frede's decisions. They outrank every design skill, every Figma file,
 and every suggestion in this document.
 
-1. **Fan art is never sold.** 15 of the 37 works in `CONFIG.artworks` are fan
+1. **Fan art is never sold.** 18 of the 37 works in `CONFIG.artworks` are fan
    art (Chainsaw Man, including Kon, the Fox Devil; Attack on Titan; Jujutsu
    Kaisen; One Piece, including the One Piece Deck's Ace of Hearts; Dragon
-   Ball, the Duelo collab; and Clair and ArkEvil, confirmed by Frede) and carry
+   Ball, the Duelo collab; Clair and ArkEvil; and Italy, Spain and Silen,
+   other artists' characters, all confirmed by Frede) and carry
    `cat:"fanart"`. Fan art means *not an original*, whatever the label says:
    Kon, Duelo, Clair and ArkEvil sat in Character design until a review in
    September 2026. A collab is marked with
