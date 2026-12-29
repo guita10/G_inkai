@@ -1,5 +1,5 @@
 {
-"deploy": "6b3403bed4905621b44faf58",
+"deploy": "6b3405be8c57d55ccbd9284a",
 "ficheiros": {
 "404.html": "a71fcd01112161661ade5e6e5c440faa5af47299",
 "_headers": "fcf04698cd5e73dce01f2f91b6c8ae2080949e47",
@@ -423,8 +423,8 @@
 "projeto.html": "ac89b80e9f162cd1495f36549ee195ab160522b9",
 "projetos.html": "eda0985c19a0454826e57e1a992f88b0daa08cec",
 "robots.txt": "baf3595b88a76737c6fb2f0f00f49632e907fb64",
-"site.css": "70e9ed25517f020769d48152318837e0547c62eb",
-"site.js": "e49d80a9bb98da74100b593ca38162bb07a6248b",
+"site.css": "54caddf4a35f5adb0936a28318fda4eaf9f7db63",
+"site.js": "f0755339b4bcfcd055889b6dd7fb85dec78cb0ba",
 "sitemap.xml": "e15f71fbcf51253ac7a3534f69901b999e32b786",
 "sobre.html": "3e2be3070e2818faf91701248abb5702c695399f",
 "trabalho.html": "123502c3085a2b21aefe6378ec7a810ba4d74f6e"
