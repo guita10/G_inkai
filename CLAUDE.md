@@ -209,15 +209,15 @@ this repo or the answer is a dozen lines of vanilla code.
 ## 4. Asset management
 
 ```
-images/           73 full-size JPEG (1600px longest side: 37 artworks, 3 project
+images/           71 full-size JPEG (1600px longest side: 37 artworks, 3 project
                   covers, Tokyo Revengers vols 2-4 (proj-tr-2/3/4) and five PAMP
                   identity pieces (proj-pamp-2..6), both on their project pages
                   only, and the One Piece Deck: 22 cards plus the card back,
                   on the deck's project page; the Ace of Hearts is the deck's
-                  cover and its one card on the wall; and three Survival of
-                  Kings sheets, sheet-arti/hana/yuko, on novo/'s commissions
+                  cover and its one card on the wall; and one Survival of
+                  Kings sheet, sheet-arti, on novo/'s commissions
                   page only, never in the gallery) + og-card.jpg, and a WebP for most (see below)
-images/thumb/     73 thumbnails (760px) + WebP
+images/thumb/     71 thumbnails (760px) + WebP
 images/merch/     four 800x800 shop-card photos (loja.html). Not artwork: dims.py
                   and make-webp.py only read images/ itself, so they skip it.
                   Since 22 Nov 2026 also one 1000x1000 photo per design and

@@ -54,8 +54,8 @@ const EXEMPLOS = {
   headshot: [{ src: 'images/geisha.jpg', label: 'Geisha' }],
   half: [{ src: 'images/the-witch.jpg', label: 'The Witch' }],
   full: [{ src: 'images/angela.jpg', label: 'Angela' }],
-  /* fichas de SoK: o Reeeborn concordou (o Frede confirmou-o a 29 Dez 2026) */
-  sheet: [{ src: 'images/sheet-arti.jpg', label: 'Arti, Survival of Kings' }, { src: 'images/sheet-hana.jpg', label: 'Hana, Survival of Kings' }, { src: 'images/sheet-yuko.jpg', label: 'Yuko, Survival of Kings' }],
+  /* ficha de SoK: o Reeeborn concordou (o Frede confirmou-o a 29 Dez 2026). So uma, a pedido do Frede */
+  sheet: [{ src: 'images/sheet-arti.jpg', label: 'Arti, Survival of Kings' }],
 };
 const i18n = {};
 for (const lang of ['en', 'pt']) {

@@ -33,11 +33,7 @@ window.CONFIG = {
     headshot: [{ src: "images/geisha.jpg", label: "Geisha" }],
     half: [{ src: "images/the-witch.jpg", label: "The Witch" }],
     full: [{ src: "images/angela.jpg", label: "Angela" }],
-    sheet: [
-      { src: "images/sheet-arti.jpg", label: "Arti, Survival of Kings" },
-      { src: "images/sheet-hana.jpg", label: "Hana, Survival of Kings" },
-      { src: "images/sheet-yuko.jpg", label: "Yuko, Survival of Kings" }
-    ]
+    sheet: [{ src: "images/sheet-arti.jpg", label: "Arti, Survival of Kings" }]
   },
 
   /* ---------- A LOJA ----------
