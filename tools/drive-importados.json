@@ -1,4 +1,20 @@
 {
   "_nota": "O que ja veio do Google Drive para o site (CLAUDE.md, seccao 4). Cada entrada: id do ficheiro no Drive -> modifiedTime, pasta e slug. Um id que nao esta aqui e novo; um modifiedTime diferente e um ficheiro carregado outra vez e substitui o seu. Nao e servido: tools/ nao entra no zip.",
-  "importados": {}
+  "importados": {
+    "1v__9Ypv-roXe4j-HRkOUDOXkwXAM8vUz": {
+      "modifiedTime": "2026-12-29T18:22:52.088Z",
+      "pasta": "Design de personagens (so para a pagina das comissoes, nao para a parede)",
+      "slug": "sheet-arti"
+    },
+    "1jailpX8vw1KDPy2sBFvE7EuLgOn6eOdz": {
+      "modifiedTime": "2026-12-29T18:22:55.638Z",
+      "pasta": "Design de personagens (so para a pagina das comissoes, nao para a parede)",
+      "slug": "sheet-hana"
+    },
+    "12F9Eg3RgApFelprnuD0QnyzZ4ybCp7dK": {
+      "modifiedTime": "2026-12-29T18:23:11.500Z",
+      "pasta": "Design de personagens (so para a pagina das comissoes, nao para a parede)",
+      "slug": "sheet-yuko"
+    }
+  }
 }

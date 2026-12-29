@@ -33,7 +33,11 @@ window.CONFIG = {
     headshot: [{ src: "images/geisha.jpg", label: "Geisha" }],
     half: [{ src: "images/the-witch.jpg", label: "The Witch" }],
     full: [{ src: "images/angela.jpg", label: "Angela" }],
-    sheet: []
+    sheet: [
+      { src: "images/sheet-arti.jpg", label: "Arti, Survival of Kings" },
+      { src: "images/sheet-hana.jpg", label: "Hana, Survival of Kings" },
+      { src: "images/sheet-yuko.jpg", label: "Yuko, Survival of Kings" }
+    ]
   },
 
   /* ---------- A LOJA ----------
@@ -299,7 +303,7 @@ window.CONFIG = {
         full: { name: "Full body", desc: "Complete character, fully rendered." },
         sheet: {
           name: "Character sheet",
-          desc: "Turnarounds, expressions and detail callouts. Final quote depends on the number of views."
+          desc: "Full character, expressions and details. Extra views are quoted separately."
         }
       },
       navShop: "Shop",
@@ -509,7 +513,7 @@ window.CONFIG = {
         full: { name: "Corpo inteiro", desc: "Personagem completa, totalmente renderizada." },
         sheet: {
           name: "Character sheet",
-          desc: "Turnarounds, expressões e detalhes. Orçamento final depende do número de vistas."
+          desc: "Personagem completa, expressões e detalhes. Vistas adicionais por orçamento."
         }
       },
       navShop: "Loja",
