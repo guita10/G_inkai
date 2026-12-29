@@ -886,7 +886,18 @@
     b.textContent = tx(C.commissionsOpen ? 'commOpen' : 'commClosed');
     b.classList.toggle('off', !C.commissionsOpen);
     const l = $('#tiers'); l.textContent = '';
-    C.tiers.forEach(x => { const t = tx('tiers.' + x.key); if (t) l.append(h('li', { class: 'tier' }, [h('h2', { text: t.name }), h('p', { text: t.desc })])); });
+    /* cada formato com as pecas que o mostram: apontar poe-as no palco, tocar abre-as grandes */
+    const todas = [];
+    C.tiers.forEach(x => {
+      const t = tx('tiers.' + x.key); if (!t) return;
+      const ex = ((C.exemplos || {})[x.key] || []).map(e => obra(e.src, e.label));
+      const li = h('li', { class: 'tier' }, [h('div', { class: 'tier-t' }, [h('h2', { text: t.name }), h('p', { text: t.desc })])]);
+      l.append(li);
+      if (!ex.length) return;
+      todas.push(...ex);
+      const f = h('div', { class: 'sheet tier-ex' }); li.append(f);
+      sheet(f, ex, { label: `${tx('commTitle')}: ${t.name}`, list: () => todas });
+    });
     const a = $('#commCta');
     a.hidden = !C.commissionsOpen;                 // o caminho para o pedido.html vem do data-go
     const m = $('#commMail'); m.textContent = C.email; m.href = 'mailto:' + C.email;

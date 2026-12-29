@@ -820,6 +820,13 @@ async function loja() {
       lr: (document.querySelector('#footLR') || {}).href }));
     chk(igual(c.tiers, CONFIG.tiers.map(x => T.tiers[x.key].name)) && !/€|\d\s?%|\$/.test(c.comm) && c.badge === T[CONFIG.commissionsOpen ? 'commOpen' : 'commClosed'],
       `${l}: comissoes com os quatro formatos e nenhum preco`, c.tiers.join(' · '));
+    /* as pecas de cada formato: todas la, nunca fan art, e uma escolha poe-na no palco */
+    const ex = await pc.evaluate(() => [...document.querySelectorAll('#tiers .tier')].map(t => [...t.querySelectorAll('.fr')].map(b => [b._it.p.k, b.getAttribute('aria-label')])));
+    const fan = new Set(CONFIG.artworks.filter(x => x.cat === 'fanart').map(x => x.src).concat(CONFIG.projects.filter(p => p.key === 'deck').flatMap(p => [p.src, ...p.gallery])));
+    chk(ex.length === 4 && ex.every((t, i) => t.length === CONFIG.exemplos[CONFIG.tiers[i].key].length && (t.length || CONFIG.tiers[i].key === 'sheet') && t.every(x => x[1])) && !Object.values(CONFIG.exemplos).flat().some(x => fan.has(x.src)),
+      `${l}: cada formato tem a peca que o mostra (a ficha pode ainda nao ter), e nenhuma e fan art`, ex.map(t => t.length).join('+'));
+    await pc.locator('#tiers .fr').last().click(); await espera(pc, 500);
+    chk((await pc.textContent('#stageCap')) === CONFIG.tiers.flatMap(x => CONFIG.exemplos[x.key]).pop().label, `${l}: escolher um exemplo poe-no no palco`);
     chk(c.cta === 'pedido.html?lang=' + l, `${l}: o botao das comissoes leva ao formulario, na mesma lingua`, c.cta);
     chk(c.palco === 'deco' && c.lr === CONFIG.livroReclamacoes, `${l}: nas comissoes, o elenco no palco e o Livro de Reclamacoes no rodape`);
     await pc.fecha();

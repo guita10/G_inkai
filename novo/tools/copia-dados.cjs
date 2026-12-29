@@ -48,6 +48,14 @@ try {
   analyticsId = ((w0.CONFIG || {}).analytics || {}).id || '';
 } catch (e) { /* primeira vez: sem ID */ }
 if (analyticsId && !/^G-[A-Z0-9]{6,12}$/.test(analyticsId)) throw new Error('o ID do Google Analytics tem de ser como G-XXXXXXXXXX: ' + analyticsId);
+/* as pecas de cada formato na pagina das comissoes (29 Dez 2026). So originais (CLAUDE.md 9.1).
+   As fichas nao estao na parede, por isso trazem aqui o nome */
+const EXEMPLOS = {
+  headshot: [{ src: 'images/geisha.jpg', label: 'Geisha' }],
+  half: [{ src: 'images/the-witch.jpg', label: 'The Witch' }],
+  full: [{ src: 'images/angela.jpg', label: 'Angela' }],
+  sheet: [],      // as fichas de SoK esperam o sim do Reeeborn e do Frede
+};
 const i18n = {};
 for (const lang of ['en', 'pt']) {
   const a = I.i18n[lang], b = L.i18n[lang];
@@ -126,6 +134,8 @@ window.CONFIG = {
   /* ---------- COMISSOES ---------- sem precos, nunca (CLAUDE.md 9.4) */
   commissionsOpen: ${js(I.commissionsOpen)},
   tiers: ${lines(I.tiers, 1)},
+  /* so no site novo: as pecas que mostram o que e cada formato (so originais) */
+  exemplos: ${js(EXEMPLOS, 1, 80)},
 
   /* ---------- A LOJA ----------
      shopOpen:false = "Abre em breve": os produtos veem-se, mas sem preco, sem

@@ -320,8 +320,14 @@ main>#lojaHead{padding-bottom:clamp(24px,4vh,40px)}
   pointer-events:none;transition:opacity .2s ease,transform .2s var(--ease)}
 .fab.on{opacity:1;transform:none;pointer-events:auto}
 .tiers{margin:22px 0 8px}
-.tier{padding-block:14px;border-top:1px solid var(--hair)}
-.tier:last-child{border-bottom:1px solid var(--hair)}
+.tier{padding-block:12px;border-top:1px solid var(--hair);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
+.tier-t{flex:1 1 200px}
+.tiers .tier-ex{flex:0 0 auto;flex-wrap:nowrap;--rowh:68px}
+.tier-ex::after{display:none}
+.tier-ex .fr{flex:0 0 calc(var(--ar) * var(--rowh))}
+/* mais do que uma peca: uma fila so, por baixo do texto, a encolher com o ecra */
+.tiers .tier-ex:has(.fr + .fr){flex:0 1 100%;--rowh:76px}
+.tier-ex:has(.fr + .fr) .fr{flex:0 1 calc(var(--ar) * var(--rowh))}
 .tier h2{font-family:var(--f-disp);font-weight:700;font-size:1.125rem;line-height:1.3}
 .tier p{font-size:.875rem;color:var(--bone-dim);max-width:46ch}
 /* o formulario do pedido: letra de 16px nos campos (abaixo disso o iPhone faz zoom sozinho) */

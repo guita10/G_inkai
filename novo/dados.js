@@ -28,6 +28,13 @@ window.CONFIG = {
     { key: "full", handle: "commission-full-body" },
     { key: "sheet", handle: "commission-character-sheet" }
   ],
+  /* so no site novo: as pecas que mostram o que e cada formato (so originais) */
+  exemplos: {
+    headshot: [{ src: "images/geisha.jpg", label: "Geisha" }],
+    half: [{ src: "images/the-witch.jpg", label: "The Witch" }],
+    full: [{ src: "images/angela.jpg", label: "Angela" }],
+    sheet: []
+  },
 
   /* ---------- A LOJA ----------
      shopOpen:false = "Abre em breve": os produtos veem-se, mas sem preco, sem
