@@ -10,6 +10,7 @@ target_fingerprint: "sha256:2bdceee139ab0f065e544ddb432c5ebd4d4ccab3f2a78d825ad2
 target_path: /home/user/G_inkai/novo/comissoes.html
 timestamp: 2026-12-27T13-02-25Z
 slug: novo-comissoes-html
+closed: true
 ---
 ⚠️ DEGRADED: single-context (CLAUDE.md: no agents unless Frede asks; design review done first, detector after)
 

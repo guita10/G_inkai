@@ -765,9 +765,15 @@ novo/           a SECOND, new version of the site, built from scratch beside
                   820px (the home page's shop shelf left with the page split)
                 Deploy it only with its own zip (faz-zip.py), never a zip of
                 the root; never fold it into the root unless he asks.
-                Uploading from a session through the Netlify connector's
-                deploy-site command was refused by the session's permission
-                check (20 Nov 2026), so the zip goes to Frede, who drags it
+                PUBLISHING FROM A SESSION works since 29 Dec 2026, and only
+                after Frede says yes to that one zip: unzip the PRONTO zip
+                into an empty folder, ask the Netlify connector's deploy-site
+                (always with the project's siteId) for its command, and run
+                that command inside the folder with NODE_USE_ENV_PROXY=1 and
+                --no-wait (the network must allow netlify-mcp.netlify.app).
+                Then compare every live file with the zip. The command
+                carries a key: never write it into a file here. If it is
+                refused, the zip goes to Frede, who drags it
 DESIGN.md       the design system in semantic form
 CLAUDE.md       this file
 docs/skills.md  what each skill in .claude/skills/ is, where it came from and
