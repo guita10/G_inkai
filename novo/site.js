@@ -891,7 +891,10 @@
     C.tiers.forEach(x => {
       const t = tx('tiers.' + x.key); if (!t) return;
       const ex = ((C.exemplos || {})[x.key] || []).map(e => obra(e.src, e.label));
-      const li = h('li', { class: 'tier' }, [h('div', { class: 'tier-t' }, [h('h2', { text: t.name }), h('p', { text: t.desc })])]);
+      /* o nome abre o pedido ja com este formato escolhido (com as comissoes fechadas e so texto) */
+      const alvo = 'pedido.html?formato=' + x.key;
+      const nome = C.commissionsOpen ? h('a', { class: 'tier-a', 'data-go': alvo, href: go(alvo), 'aria-label': `${t.name}: ${tx('commCta')}` }, [h('span', { text: t.name }), seta('→')]) : h('span', { text: t.name });
+      const li = h('li', { class: 'tier' }, [h('div', { class: 'tier-t' }, [h('h2', {}, [nome]), h('p', { text: t.desc })])]);
       l.append(li);
       if (!ex.length) return;
       todas.push(...ex);
@@ -941,6 +944,14 @@
       const g = JSON.parse(sessionStorage.getItem(RASC) || '[]');
       escritos().forEach(x => { const v = g.find(p => p[0] === x.name); if (v) { if (x.type === 'radio') x.checked = x.value === v[1]; else x.value = v[1]; } });
     } catch (e) {}
+    /* veio de um formato (pedido.html?formato=half): esse fica escolhido, por cima do rascunho.
+       Sai logo do endereco, para que recarregar nao desfaca uma escolha feita depois */
+    const pedido = C.tiers.find(x => x.key === qs.get('formato'));
+    if (pedido) {
+      const s = $$('.chip span', f).find(x => x.dataset.t === ['tiers', pedido.key, 'name'].join('.'));
+      if (s) { $('input', s.closest('label')).checked = true; guarda(); }
+      try { const u = new URL(location.href); u.searchParams.delete('formato'); history.replaceState(null, '', u); } catch (e) {}
+    }
     f.addEventListener('input', e => { const c = e.target.closest('.field'); if (c) certo(c); guarda(); });
     f.addEventListener('submit', async e => {
       e.preventDefault(); limpa();

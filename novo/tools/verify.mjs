@@ -815,7 +815,7 @@ async function loja() {
 
     /* as comissoes, na sua pagina */
     const pc = await pagina('comissoes.html?lang=' + l);
-    const c = await pc.evaluate(() => ({ tiers: [...document.querySelectorAll('#tiers .tier h2')].map(x => x.textContent), cta: document.querySelector('#commCta').getAttribute('href'),
+    const c = await pc.evaluate(() => ({ tiers: [...document.querySelectorAll('#tiers .tier h2')].map(x => x.textContent.replace(/ →$/, '')), cta: document.querySelector('#commCta').getAttribute('href'),
       comm: document.querySelector('#comissoes').innerText, badge: document.querySelector('#commBadge').textContent, palco: GI.palco() && GI.palco().kind,
       lr: (document.querySelector('#footLR') || {}).href }));
     chk(igual(c.tiers, CONFIG.tiers.map(x => T.tiers[x.key].name)) && !/€|\d\s?%|\$/.test(c.comm) && c.badge === T[CONFIG.commissionsOpen ? 'commOpen' : 'commClosed'],
@@ -911,6 +911,16 @@ async function pedido() {
     const escrito = () => pg.evaluate(() => [document.querySelector('#f-Nome').value, document.querySelector('#f-email').value, document.querySelector('#f-Personagem').value, (document.querySelector('[name="Formato"]:checked') || {}).value].join('|'));
     await pg.reload(); const r1 = await escrito(); await pg.click('.back'); await pg.waitForSelector('#commCta'); await pg.click('#commCta'); await pg.waitForSelector('#pedForm'); const r2 = await escrito();
     chk(r1 === 'Ana|ana@exemplo.pt|Uma maga\nde azul|Half Body' && r2 === r1, `${l}: recarregar ou sair e voltar nao apaga o que foi escrito`, JSON.stringify([r1, r2]));
+    /* tocar num formato abre o pedido com ele escolhido, sem apagar o resto; uma escolha feita depois sobrevive a recarregar */
+    const nomes = CONFIG.tiers.map(x => T.tiers[x.key].name), abertos = [];
+    for (let i = 0; i < nomes.length; i++) {
+      await pg.click('.back'); await pg.waitForSelector('#tiers .tier'); await pg.locator('#tiers .tier-t p').nth(i).click({ force: true }); await pg.waitForSelector('#pedForm');
+      abertos.push(await pg.evaluate(() => [document.querySelector('[name="Formato"]:checked').closest('label').textContent.trim(), document.querySelector('#f-Nome').value, location.search.includes('formato')].join('|')));
+    }
+    chk(igual(abertos, nomes.map(n => n + '|Ana|false')), `${l}: tocar num formato abre o pedido com esse formato escolhido`, abertos.join(' ; '));
+    await pg.check('[name="Formato"][value="Half Body"]', { force: true }); await pg.reload(); const r3 = await escrito();
+    await pg.goto(pg.url().replace(/\?.*/, '') + '?lang=' + l + '&formato=constructor'); const r4 = await escrito();
+    chk(r3 === r1 && r4 === r1, `${l}: a escolha feita depois fica, e um formato inventado no endereco nao muda nada`, JSON.stringify([r3, r4]));
     /* falha: nada se perde, e o email leva o que foi escrito */
     resposta = 0; await pg.click('#pedEnvia'); await espera(pg, 250);
     const f = await pg.evaluate(() => ({ m: document.querySelector('#pedMsg').textContent, a: document.querySelector('#pedMail').getClientRects().length, h: decodeURIComponent(document.querySelector('#pedMail').href), n: document.querySelector('#f-Nome').value, d: document.querySelector('#pedEnvia').disabled }));

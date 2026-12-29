@@ -23,7 +23,7 @@ sua página, com o seu endereço:
 | `projetos.html` | os quatro projetos, o destacado primeiro, cada um com a sua série | a capa |
 | `projeto.html?p=...` | um projeto (como antes; o "voltar" leva aos projetos) | a peça escolhida da série |
 | `loja.html` | o merch e o cesto, e no fim o caminho para as comissões | a fotografia do produto |
-| `pedido.html` | o formulário do pedido de comissão (desde 26 Dez 2026), que o Netlify recebe | o elenco do Survival of Kings |
+| `pedido.html` | o formulário do pedido de comissão (desde 26 Dez 2026), que o Netlify recebe; tocar num formato em `comissoes.html` abre-o com ele escolhido (`?formato=headshot`, `half`, `full`, `sheet`) | o elenco do Survival of Kings |
 | `comissoes.html` | os quatro formatos, cada um com as peças que o mostram (`EXEMPLOS` em `tools/copia-dados.cjs`, desde 29 Dez 2026), e o botão para o pedido | o elenco do Survival of Kings |
 | `sobre.html` | a carta, o percurso e o contacto | uma das seis peças do início |
 

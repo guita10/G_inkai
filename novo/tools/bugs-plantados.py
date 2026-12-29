@@ -107,10 +107,12 @@ BUGS = [
     ('recarregar apaga o que foi escrito no pedido', lambda: troca('site.js', "if (c) certo(c); guarda(); });", "if (c) certo(c); });"), 'recarregar ou sair e voltar'),
     ('o rascunho fica guardado depois de enviado', lambda: troca('site.js', "sessionStorage.removeItem(RASC)", "0"), 'o rascunho apaga-se'),
     ('a peca da abertura encolhe com as barras do Safari', lambda: troca('site.css', 'max(400px,calc((100svh', 'max(200px,calc((100svh'), 'ocupa a largura da coluna'),
+    ('tocar num formato nao o escolhe no pedido', lambda: troca('site.js', "$('input', s.closest('label')).checked = true;", ''), 'com esse formato escolhido'),
+    ('o formato do endereco desfaz a escolha feita depois', lambda: troca('site.js', "u.searchParams.delete('formato');", ''), 'com esse formato escolhido'),
 ]
 
 PARTES = [1, 1, 1, 3, 3, 1, 4, 3, 3, 3, 6, 6, 2, 2, 7, 7, 7, 3, 1, 4, 4, 3, 1, 1, 1, 1, 4, 4, 4, 5, 7, 6, 6, 3, 6,
-          8, 8, 8, 8, 8, 8, 1, 8, 8, 8, 6, 6, 4, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 4]      # em que parte do verify.mjs cada bug e apanhado
+          8, 8, 8, 8, 8, 8, 1, 8, 8, 8, 6, 6, 4, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 4, 6, 6]      # em que parte do verify.mjs cada bug e apanhado
 assert len(PARTES) == len(BUGS)
 assert trab.name == 'plantado' and raiz not in trab.parents and trab != raiz, 'a pasta de trabalho tem de se chamar "plantado" e ficar fora do repositorio'
 so = sys.argv[3:]

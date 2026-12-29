@@ -321,7 +321,12 @@ main>#lojaHead{padding-bottom:clamp(24px,4vh,40px)}
 .fab.on{opacity:1;transform:none;pointer-events:auto}
 .tiers{margin:22px 0 8px}
 .tier{padding-block:12px;border-top:1px solid var(--hair);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px}
-.tier-t{flex:1 1 200px}
+.tier-t{flex:1 1 200px;position:relative}
+/* toda a parte escrita do formato e o link (o dedo nao tem de acertar no nome); a peca ao lado abre-se a parte */
+.tier-a{text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:5px}
+.tier-a::before{content:"";position:absolute;inset:-12px 0}
+.tier-a:focus-visible{outline:none}
+.tier-a:focus-visible::before{outline:2px solid var(--hi);outline-offset:-2px}
 .tiers .tier-ex{flex:0 0 auto;flex-wrap:nowrap;--rowh:68px}
 .tier-ex::after{display:none}
 .tier-ex .fr{flex:0 0 calc(var(--ar) * var(--rowh))}
@@ -495,6 +500,7 @@ main>#lojaHead{padding-bottom:clamp(24px,4vh,40px)}
   .btn.fill:hover{background:#1B66E0}
   .btn.line:hover{background:var(--raise-2)}
   .tl:hover{text-decoration-color:var(--hi)}
+  .tier-a:hover{text-decoration-color:var(--hi)}
   .chip:hover:not([aria-pressed="true"]):not(:has(input:checked)){background:var(--raise-2)}
   a.row:hover .row-a span{text-decoration:underline;text-decoration-color:var(--hi);text-underline-offset:5px}
   .mail:hover{text-decoration:underline;text-underline-offset:6px}
