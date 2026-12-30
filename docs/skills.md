@@ -5,6 +5,11 @@ session loads `CLAUDE.md` whole and this was a seventh of it. **Read the entry
 of a skill before using it.** All of them rank BELOW `CLAUDE.md` and
 `DESIGN.md`; "§" numbers are `CLAUDE.md` sections.
 
+**Checked against their sources and updated on 30 Dec 2026** (Frede asked).
+Updated: ui-ux-pro-max, the emil skills, impeccable, Superpowers. Already
+current: grill-me. Left as it was on purpose: design-taste-frontend (its
+entry says why).
+
 ```
 .claude/skills/ skills for Claude sessions; not served
   consultor/      written here for Frede (26 Dec 2026), not copied: the
@@ -18,16 +23,17 @@ of a skill before using it.** All of them rank BELOW `CLAUDE.md` and
                   github.com/RobMitt/grill-me-skill, copied unchanged
   ui-ux-pro-max/  a searchable UI/UX guidance database (Python, standard
                   library only, no network). From github.com/nextlevelbuilder/
-                  ui-ux-pro-max-skill at 9a3f14f, copied unchanged plus its
-                  MIT LICENSE. Its SKILL.md calls the script through
-                  ${CLAUDE_PLUGIN_ROOT}, which is unset here: run
+                  ui-ux-pro-max-skill at c5bf3c9 (28 Dec 2026), copied
+                  unchanged plus its MIT LICENSE. Its SKILL.md calls the
+                  script from its own folder; here run
                   `python3 -B .claude/skills/ui-ux-pro-max/scripts/search.py`
                   from the repo root. Its answers are generic advice and rank
                   BELOW this file and DESIGN.md: asked about this site it
                   proposed a blue accent, white text on the CTA, Swiss
                   minimalism and a spacing scale, all wrong here. Never take
                   from it an icon library, GSAP, Tailwind, a stack, a palette
-                  or fonts, and never run it with --persist: DESIGN.md is the
+                  or fonts, and never run it with
+                  --persist, --preview or --tokens: DESIGN.md is the
                   design system, and a design-system/MASTER.md would be a
                   second one
   design-taste-frontend/  "taste-skill" v2: art direction for web pages,
@@ -56,10 +62,15 @@ of a skill before using it.** All of them rank BELOW `CLAUDE.md` and
                   silence its findings with taste-skill-ignore comments. Use
                   it for what it measures (type sizes, margins, empty
                   screens, text at the screen edge) and for its critique
-                  rubric, then weigh each finding against §1 to §10
-  emil skills/    sixteen folders, one per skill, from
-                  github.com/emilkowalski/skill at a81dbca (28 Oct 2026),
-                  installed 1 Nov 2026 with `npx skills add emilkowalski/skill
+                  rubric, then weigh each finding against §1 to §10.
+                  NOT updated on 30 Dec 2026, though 2.6.0 is out: it is
+                  another tool by now (122 MB, 66 MB of it photos, for a
+                  public repo), it installs a hook that runs at the end of
+                  every turn, and it dropped the lint.mjs used here. Stay on
+                  2.1.5 unless Frede asks
+  emil skills/    seventeen folders, one per skill, from
+                  github.com/emilkowalski/skill at 3ee2f06 (27 Dec 2026),
+                  updated 30 Dec 2026; first installed 1 Nov 2026 with `npx skills add emilkowalski/skill
                   --skill '*' --agent claude-code --copy -y`: copied
                   unchanged (checked byte for byte against upstream) plus its
                   MIT LICENSE in each folder. Markdown only, no scripts. The
@@ -67,12 +78,24 @@ of a skill before using it.** All of them rank BELOW `CLAUDE.md` and
                   git ignores. Each folder has its own exception in
                   .gitignore. They rank BELOW this file and DESIGN.md.
                   Useful here:
-                    animate, review-animations, improve-animations,
-                    find-animation-opportunities, remove-animations,
-                    animation-performance, animation-vocabulary: motion,
-                    within §6 (only transform and opacity, the house
-                    curves, every effect off under reduced motion, no
-                    scroll listeners)
+                    emil-design-eng (now also builds animations, the old
+                    animate), improve-animations (now also reviews, finds,
+                    removes and measures them: the old review-animations,
+                    find-animation-opportunities, remove-animations and
+                    animation-performance), choreograph, animation-
+                    vocabulary: motion, within §6 (only transform and
+                    opacity, the house curves, every effect off under
+                    reduced motion, no scroll listeners)
+                    fix-layout-shift: the CLS work of §4. It asks for
+                    `npm i -D playwright-core`: never (§3), Playwright is
+                    already on the machine and verify.mjs measures CLS
+                    gestures: drag and swipe by hand; its default, Base UI,
+                    is a library (§3)
+                    ui-research: how others solve a UI question; their
+                    pictures and text never come in (§9.5)
+                    learn-taste: turns corrections into rules. It can write
+                    in DESIGN.md: only when Frede asks for it
+                    ask-emil: which of these skills to use
                     emil-design-eng: the same philosophy as the user-level
                     anthropic-skills:emil-design-eng; reviews in its
                     Before / After / Why table
@@ -88,15 +111,19 @@ of a skill before using it.** All of them rank BELOW `CLAUDE.md` and
                   whole): animate-expo (React Native), write-swift (Swift),
                   ask-sonner (a React toast library), pick-ui-library (it
                   picks libraries, and §3 forbids adding any).
-                  review-animations, prototype and pick-ui-library only run
-                  when typed as /commands (disable-model-invocation upstream)
+                  Some only run when typed as /commands
+                  (disable-model-invocation upstream)
   impeccable/     Impeccable (impeccable.style, Paul Bakaus, Apache 2.0, its
                   LICENSE and NOTICE beside it): one skill, /impeccable, with
                   sub-commands (critique, audit, polish, typeset, layout,
-                  quieter, bolder, animate…) and a design detector. Installed
-                  1 Nov 2026 by copying the Claude Code build from
-                  github.com/pbakaus/impeccable at e89e3ad (v4.8.0) unchanged,
-                  plus its four agents in .claude/agents/impeccable-*.md: the
+                  quieter, bolder, animate…) and a design detector. This
+                  version may ask about sharing usage data: that answer is
+                  Frede's, never given for him. Its `context`
+                  command also tries to reach impeccable.style; the cloud
+                  session's network refuses it and it works all the same Installed
+                  1 Nov 2026, updated 30 Dec 2026, by copying the Claude Code build from
+                  github.com/pbakaus/impeccable at 0e1a11e3f (v4.13.22) unchanged,
+                  plus its five agents in .claude/agents/impeccable-*.md: the
                   official `npx impeccable install` downloads its bundle from
                   impeccable.style, which the cloud session's network does not
                   reach (Nothing was installed). The engine is a binary that
@@ -136,8 +163,8 @@ of a skill before using it.** All of them rank BELOW `CLAUDE.md` and
                   requesting-code-review, receiving-code-review,
                   using-git-worktrees, finishing-a-development-branch,
                   writing-skills, diagnosing-superpowers, using-superpowers),
-                  from github.com/obra/superpowers at 2ce8aa1 (v7.0.1, Jesse
-                  Vincent, MIT), installed 3 Nov 2026: its skills/ folder
+                  from github.com/obra/superpowers at 522986d (v7.1.0, Jesse
+                  Vincent, MIT), installed 3 Nov 2026, updated 30 Dec 2026: its skills/ folder
                   copied unchanged (checked with diff -r) plus its LICENSE in
                   each folder. The official install is `/plugin install
                   superpowers@claude-plugins-official`, a plugin kept in the
