@@ -1141,4 +1141,4 @@ a future session finds them.
   order of the sections, one page instead of three, or the look. One page
   would undo the split of 1 Nov 2026, when the merch moved to `loja.html`
   and `verify.mjs` began failing if it reappears in `index.html` (§7); say
-  so before building it. Use the brainstorming skill (§7, Superpowers).
+  so before building it. Use the brainstorming skill (the Superpowers plugin).

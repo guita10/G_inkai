@@ -6,8 +6,8 @@ of a skill before using it.** All of them rank BELOW `CLAUDE.md` and
 `DESIGN.md`; "§" numbers are `CLAUDE.md` sections.
 
 **Checked against their sources and updated on 30 Dec 2026** (Frede asked).
-Updated: ui-ux-pro-max, the emil skills, impeccable, Superpowers. Already
-current: grill-me. Left as it was on purpose: design-taste-frontend (its
+Updated: ui-ux-pro-max, the emil skills, impeccable. Already
+current: grill-me. Superpowers became a plugin the same day. Left as it was on purpose: design-taste-frontend (its
 entry says why).
 
 ```
@@ -156,32 +156,18 @@ entry says why).
                   the fixes for the clipped titles, the English screen-reader
                   labels on the PT page, the commission ask, the phone
                   lightbox and the wall's titles on touch screens
-  Superpowers     fifteen folders, one per skill (brainstorming, writing-
-                  plans, executing-plans, subagent-driven-development,
-                  dispatching-parallel-agents, test-driven-development,
-                  systematic-debugging, verification-before-completion,
-                  requesting-code-review, receiving-code-review,
-                  using-git-worktrees, finishing-a-development-branch,
-                  writing-skills, diagnosing-superpowers, using-superpowers),
-                  from github.com/obra/superpowers at 522986d (v7.1.0, Jesse
-                  Vincent, MIT), installed 3 Nov 2026, updated 30 Dec 2026: its skills/ folder
-                  copied unchanged (checked with diff -r) plus its LICENSE in
-                  each folder. The official install is `/plugin install
-                  superpowers@claude-plugins-official`, a plugin kept in the
-                  user's own Claude settings, which a cloud container loses
-                  when it ends; copied here, every session has them. Each
-                  folder has its own exception in .gitignore. A workflow
-                  more than a toolbox: ask what is wanted (brainstorming),
-                  write a plan, build it test first, review, finish the
-                  branch. Their text names each other `superpowers:<name>`;
-                  here they are plain `<name>`. **Its SessionStart hook is
-                  NOT installed** (as with Impeccable's): it pastes
-                  using-superpowers ("if there is even a 1% chance a skill
-                  applies, you MUST invoke it") into the start of every
-                  session; without it the skills load by their
-                  descriptions. Turn it on only if Frede asks. They rank
-                  BELOW this file and DESIGN.md (using-superpowers says so
-                  itself: CLAUDE.md takes precedence over skills), and a few
+  Superpowers     NOT in this folder any more: since 30 Dec 2026 it is only
+                  the plugin on Frede's claude.ai account (github.com/obra/
+                  superpowers, v7.1.0 that day), which cloud sessions load by
+                  themselves. The copy kept here from 3 Nov 2026 held the
+                  same fifteen skills, file for file, and only repeated them;
+                  Frede asked for it to go. If a session lacks them, the copy
+                  is in git history (816e5fc). They are called
+                  `superpowers:<name>`. The plugin also brings its
+                  SessionStart hook, which pastes using-superpowers ("if
+                  there is even a 1% chance a skill applies, you MUST invoke
+                  it") into every session: it still ranks BELOW CLAUDE.md
+                  and DESIGN.md (it says so itself), and a few
                   of their defaults do not fit this repo:
                     test-driven-development: the tests are tools/verify.mjs,
                     and §10 already works this way (write the check, watch
