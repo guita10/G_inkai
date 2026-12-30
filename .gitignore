@@ -1,0 +1,74 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# installed by: npx skills add Leonxlnx/taste-skill
+.agents/
+skills-lock.json
+
+# .claude stays ignored (skills installed locally), except the skills
+# committed so every cloud session has them
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/grill-me/
+!.claude/skills/consultor/
+!.claude/skills/ui-ux-pro-max/
+!.claude/skills/design-taste-frontend/
+# installed by: npx skills add emilkowalski/skill --skill '*' --agent claude-code --copy -y
+!.claude/skills/animate-expo/
+!.claude/skills/animation-vocabulary/
+!.claude/skills/apple-design/
+!.claude/skills/ask-emil/
+!.claude/skills/ask-sonner/
+!.claude/skills/break-ui/
+!.claude/skills/choreograph/
+!.claude/skills/emil-design-eng/
+!.claude/skills/fix-layout-shift/
+!.claude/skills/gestures/
+!.claude/skills/improve-animations/
+!.claude/skills/learn-taste/
+!.claude/skills/mobile-native/
+!.claude/skills/pick-ui-library/
+!.claude/skills/prototype/
+!.claude/skills/ui-research/
+!.claude/skills/write-swift/
+# Impeccable (impeccable.style), installed 1 Nov 2026: copied from
+# github.com/pbakaus/impeccable at 0e1a11e3f (its .claude build, v4.13.22), because
+# `npx impeccable install` downloads from impeccable.style, which the cloud
+# session's network does not reach. The skill and its five agents.
+!.claude/skills/impeccable/
+!.claude/agents/
+.claude/agents/*
+!.claude/agents/impeccable-*.md
+# Superpowers: a plugin on Frede's account since 30 Dec 2026, no longer copied
+# here (docs/skills.md);
+# its working folder (plan workspaces, brainstorm sessions): machine only
+.superpowers/
+
+# a pasta de trabalho da taste-skill (folhas de direccao, capturas do
+# inspector): fica so na maquina, nunca no repo nem no deploy
+.taste-skill/
+
+# Impeccable's working files (the list from its README): caches, screenshots,
+# review rounds and per-person settings stay on the machine. Its shared files
+# (.impeccable/config.json and the like) would be committed.
+# impeccable-ignore-start
+**/.impeccable/config.local.json
+**/.impeccable/hook.cache.json
+**/.impeccable/hook.pending.json
+**/.impeccable/*.png
+**/.impeccable/review/
+**/.impeccable/questions/
+**/.impeccable/live/server.json
+**/.impeccable/live/sessions/
+**/.impeccable/live/previews/
+**/.impeccable/live/annotations/
+**/.impeccable/live/cache/
+**/.impeccable/live/manual-edit-apply-transaction.json
+**/.impeccable/live/manual-edit-events.jsonl
+**/.impeccable/live/manual-edit-evidence/
+**/.impeccable/live/pending-manual-edits.json
+**/.impeccable/live/deferred-svelte-component-accepts.json
+**/.impeccable/live/*.png
+# impeccable-ignore-end
