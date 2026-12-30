@@ -98,6 +98,9 @@ telemóvel a peça da abertura ocupa a largura da coluna. Com as barras do Safar
 baixo da peça só se vê ao deslizar. No formulário do pedido, o que está escrito
 sobrevive a recarregar ou a mudar de página (só nesse separador do browser, e
 apaga-se ao enviar), e a confirmação mostra o email para onde vai a resposta.
+Se o envio falhar, a página leva o aviso para cima da barra de baixo (30 Dez
+2026). Com a loja fechada, o botão "Seguir no Instagram" diz onde sai o aviso
+de abertura; desaparece sozinho quando `shopOpen` passa a `true`.
 
 **O que só se confirma num telemóvel a sério** (os testes correm num
 Chromium a fingir de telemóvel, que não reproduz estas coisas): a barra de

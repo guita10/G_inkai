@@ -46,6 +46,11 @@
 <section class="page-head" id="lojaHead" data-sec="loja">
   <h1 class="page-title"><span data-t="shopTitle"></span> <span class="badge" id="shopDrop"></span></h1>
   <p class="lead" data-t="shopIntro"></p>
+  <!-- so com a loja fechada: quem gostou de uma peca fica a saber onde sai o aviso -->
+  <div class="avisa" id="shopFollow" hidden>
+    <p data-t="shopFollow"></p>
+    <a class="btn line" id="shopIg" target="_blank" rel="noopener"><span data-t="shopFollowBtn"></span><span aria-hidden="true"> ↗</span></a>
+  </div>
 </section>
 <script>GI.r('lojaHead')</script>
 

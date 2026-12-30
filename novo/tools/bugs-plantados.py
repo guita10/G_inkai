@@ -5,7 +5,7 @@ Copia o site novo para uma pasta de trabalho, estraga UMA coisa de cada vez
 trocado, um texto diferente do site atual...) e confirma que o verify.mjs
 falha, e falha no teste certo. Um teste que nunca falhou nao prova nada.
 
-    python3 novo/tools/bugs-plantados.py . /tmp/plantado          # os 59
+    python3 novo/tools/bugs-plantados.py . /tmp/plantado          # todos
     python3 novo/tools/bugs-plantados.py . /tmp/plantado 3 10     # so esses
 
 A pasta de trabalho tem de se chamar "plantado" e ficar FORA do repositorio:
@@ -109,10 +109,15 @@ BUGS = [
     ('a peca da abertura encolhe com as barras do Safari', lambda: troca('site.css', 'max(400px,calc((100svh', 'max(200px,calc((100svh'), 'ocupa a largura da coluna'),
     ('tocar num formato nao o escolhe no pedido', lambda: troca('site.js', "$('input', s.closest('label')).checked = true;", ''), 'com esse formato escolhido'),
     ('o formato do endereco desfaz a escolha feita depois', lambda: troca('site.js', "u.searchParams.delete('formato');", ''), 'com esse formato escolhido'),
+    # a revisao com a UI UX Pro Max (30 Dez 2026)
+    ('a mensagem de falha fica atras da barra de baixo', lambda: troca('site.js', " mostra('#pedPorEmail');", ''), 'acima da barra de baixo'),
+    ('a dica das referencias desliga-se ao escrever', lambda: troca('site.js', "      if (!e) return; ", "      if (!e) { dentro(c).forEach(x => x.removeAttribute('aria-describedby')); return; } "), 'o que fazer com imagens'),
+    ('a loja fechada sem o caminho para o Instagram', lambda: troca('site.js', "$('#shopFollow').hidden = C.shopOpen;", ''), 'onde sai o aviso'),
+    ('o distintivo da loja na letra dos titulos', lambda: troca('site.css', '.badge{display:inline-block;font-family:var(--f-body);', '.badge{display:inline-block;'), 'na letra dos outros'),
 ]
 
 PARTES = [1, 1, 1, 3, 3, 1, 4, 3, 3, 3, 6, 6, 2, 2, 7, 7, 7, 3, 1, 4, 4, 3, 1, 1, 1, 1, 4, 4, 4, 5, 7, 6, 6, 3, 6,
-          8, 8, 8, 8, 8, 8, 1, 8, 8, 8, 6, 6, 4, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 4, 6, 6]      # em que parte do verify.mjs cada bug e apanhado
+          8, 8, 8, 8, 8, 8, 1, 8, 8, 8, 6, 6, 4, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 4, 6, 6, 6, 6, 6, 6]      # em que parte do verify.mjs cada bug e apanhado
 assert len(PARTES) == len(BUGS)
 assert trab.name == 'plantado' and raiz not in trab.parents and trab != raiz, 'a pasta de trabalho tem de se chamar "plantado" e ficar fora do repositorio'
 so = sys.argv[3:]

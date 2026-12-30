@@ -805,7 +805,7 @@ async function loja() {
     chk(!fora.length, `${l}: nenhum pedido ao Shopify nem a outro servidor antes do clique`, fora.slice(0, 2).join(', '));
     const r = await pg.evaluate(() => ({ prods: [...document.querySelectorAll('#prods .prod')].map(a => a.id), palco: GI.palco() && GI.palco().kind,
       tam: [...document.querySelectorAll('#tee .opt[data-k="size"] input')].filter(i => i.checked).length, umaOpcao: document.querySelectorAll('#print .opt').length,
-      fora: [...document.querySelectorAll('main a')].filter(a => a.id !== 'checkout' && a.hostname !== location.hostname).length, paraComm: [...document.querySelectorAll('#merch .links a')].map(a => a.innerText.replace(/\s*→$/, '')).join('|'),
+      fora: [...document.querySelectorAll('main a')].filter(a => a.id !== 'checkout' && a.hasAttribute('href') && a.hostname !== location.hostname).length, paraComm: [...document.querySelectorAll('#merch .links a')].map(a => a.innerText.replace(/\s*→$/, '')).join('|'),
       lr: (document.querySelector('#footLR') || {}).href, lrT: (document.querySelector('#footLR') || { textContent: '' }).textContent,
       comm: !!document.querySelector('#comissoes, #tiers'), vazio: document.querySelector('#bagEmpty').getClientRects().length > 0 }));
     chk(igual(r.prods, VISIVEIS.map(m => m.key)) && r.palco === 'photo', `${l}: um bloco por produto publicado (os retidos nao aparecem), e a fotografia no palco`, r.prods.join(', '));
@@ -839,6 +839,8 @@ async function loja() {
     await pg.check('#tee input[value="Monk"]', { force: true }); await pg.check('#tee input[value="White"]', { force: true }); await pg.check('#tee input[value="M"]', { force: true });
     await pg.click('#tee .btn'); await espera(pg, 100);
     const link = await pg.getAttribute('#checkout', 'href');
+    const posto = await pg.evaluate(() => [document.querySelector('#tee .msg').textContent, document.querySelector('#shopFollow').getClientRects().length]);
+    chk(posto[0] === `${T.merchItems.tee.name}: ${T.addedLive}` && !posto[1], `${l}: diz que a peca ja esta no cesto, e o aviso de abertura nao aparece com a loja aberta`, posto.join(' | '));
     chk(link === `${CONFIG.shop}/cart/60968526905678:1`, `${l}: T-shirt Monk / White / M abre o checkout do Shopify com a variante certa`, link);
     await espera(pg, 400);
     const fo = await pg.evaluate(() => ({ card: document.querySelector('#tee .prod-photo').getAttribute('src'), alt: document.querySelector('#tee .prod-photo').alt,
@@ -899,6 +901,9 @@ async function pedido() {
       letra: Math.min(...[...document.querySelectorAll('.field input:not([type="radio"]),.field textarea')].map(e => parseFloat(getComputedStyle(e).fontSize))), lr: (document.querySelector('#footLR') || {}).href, texto: document.querySelector('main').innerText }));
     chk(igual(ini.v, FORMATOS) && igual(ini.t, CONFIG.tiers.map(x => T.tiers[x.key].name)) && !ini.semNome && ini.letra >= 16 && ini.lr === CONFIG.livroReclamacoes && !/€|\d\s?%/.test(ini.texto),
       `${l}: os quatro formatos, cada campo com nome, letra de 16px (sem zoom no iPhone), sem precos, com o Livro de Reclamacoes`, `${ini.letra}px`);
+    const dica = () => pg.evaluate(() => { const d = document.getElementById(document.querySelector('#f-Referencias').getAttribute('aria-describedby') || '-'); return d ? d.innerText : ''; });
+    const dica1 = await dica(); await pg.fill('#f-Referencias', 'x'); await pg.fill('#f-Referencias', '');
+    chk(dica1 === P.refsHint && await dica() === P.refsHint, `${l}: as referencias dizem o que fazer com imagens, e o leitor de ecra ouve-o`, dica1);
     await pg.click('#pedEnvia'); await espera(pg, 100);
     const vazio = await pg.evaluate(() => ({ e: [...document.querySelectorAll('.field .msg')].map(m => m.textContent), foco: document.activeElement.name, ligados: [...document.querySelectorAll('[aria-invalid]')].every(x => document.getElementById(x.getAttribute('aria-describedby'))) }));
     chk(!envios.length && igual(vazio.e, [P.pickFormat, P.missing, P.missing, P.missing]) && vazio.foco === 'Formato' && vazio.ligados, `${l}: por preencher nao se envia, e cada campo diz o que falta`, vazio.e.join(' | '));
@@ -926,6 +931,13 @@ async function pedido() {
     const f = await pg.evaluate(() => ({ m: document.querySelector('#pedMsg').textContent, a: document.querySelector('#pedMail').getClientRects().length, h: decodeURIComponent(document.querySelector('#pedMail').href), n: document.querySelector('#f-Nome').value, d: document.querySelector('#pedEnvia').disabled }));
     chk(f.m === P.failed && f.a > 0 && f.n === 'Ana' && !f.d && f.h.includes(T.mailSubject) && /\nFormato?: Half Body\n/.test(f.h) && f.h.includes(': Uma maga, de azul\n') && f.h.endsWith('\nAna'),
       `${l}: se o envio falhar diz-se, nada se apaga, e pode ir por email com o que foi escrito`, f.h.slice(0, 90).replace(/\n/g, ' '));
+    /* a mensagem ve-se mesmo quando o botao esta encostado a barra de baixo (30 Dez 2026) */
+    await pg.evaluate(() => { const b = document.querySelector('#pedEnvia').getBoundingClientRect(), n = document.querySelector('.nav').getBoundingClientRect(); scrollBy({ top: b.bottom - n.top + 8, behavior: 'instant' }); });
+    const encostado = await pg.evaluate(() => document.querySelector('#pedPorEmail').getBoundingClientRect().bottom > document.querySelector('.nav').getBoundingClientRect().top);
+    await pg.evaluate(() => document.querySelector('#pedEnvia').click()); await espera(pg, 300);
+    const aVista = await pg.evaluate(() => { const t = document.querySelector('.nav').getBoundingClientRect().top, m = document.querySelector('#pedMsg').getBoundingClientRect(), a = document.querySelector('#pedPorEmail').getBoundingClientRect();
+      return [m.top > 64 && a.height > 0 && a.bottom <= t, document.activeElement.id]; });
+    chk(encostado && aVista[0] && aVista[1] === 'pedEnvia', `${l}: se o envio falhar, a mensagem fica a vista, acima da barra de baixo`, JSON.stringify([encostado, aVista]));
     /* mudar de lingua a meio nao apaga nada */
     await pg.click('#lang'); await espera(pg, 100);
     const meio = await pg.evaluate(() => [document.querySelector('#f-Nome').value, (document.querySelector('[name="Formato"]:checked') || {}).value, document.querySelector('#pedLingua').value].join());
@@ -963,6 +975,9 @@ async function lojaFechada() {
         shopify: [...document.querySelectorAll('a')].filter(a => a.getClientRects().length && /myshopify/.test(a.href)).length }; });
     chk(!pg.erros.length && r.badge === T.shopSoon && r.prods === VISIVEIS.length && r.palco === 'photo', `${l}: diz "${T.shopSoon}" e mostra os produtos`, pg.erros[0] || `${r.prods}`);
     chk(!r.compra && !r.fab && !r.tam && !r.cesto && !r.shopify && !/€/.test(r.texto), `${l}: sem preco, tamanho, botao de compra, cesto nem caminho para o Shopify`, JSON.stringify({ ...r, texto: undefined }));
+    const av = await pg.evaluate(() => { const a = document.querySelector('#shopIg'); return [a.getClientRects().length, a.href, a.closest('div').innerText.replace(/\s+/g, ' ')]; });
+    chk(av[0] && av[1] === CONFIG.instagram && av[2].includes(T.shopFollow) && av[2].includes(T.shopFollowBtn), `${l}: a loja fechada diz onde sai o aviso, com o Instagram a mao`, av.join(' | '));
+    chk(await pg.evaluate(() => getComputedStyle(document.querySelector('#shopDrop')).fontFamily === getComputedStyle(document.body).fontFamily), `${l}: o distintivo da loja na letra dos outros`);
     await pg.check('#tee input[value="Monk"]', { force: true }); await espera(pg, 400);
     chk(r.des === 1 && (await pg.getAttribute('#tee .prod-photo', 'src')) === 'images/merch/tshirt-monk-black.jpg', `${l}: os desenhos continuam a poder ver-se`);
     chk(!(await textoTodo(pg)).includes('—'), `${l}: nenhum travessao`);
