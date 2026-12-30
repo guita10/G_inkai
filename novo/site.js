@@ -781,6 +781,8 @@
 
   R.lojaHead = () => {
     $('#shopDrop').textContent = C.shopOpen ? C.shopDrop : tx('shopSoon');
+    $('#shopFollow').hidden = C.shopOpen;
+    if (!C.shopOpen) $('#shopIg').href = C.instagram;       // loja aberta: so o checkout sai do site
   };
   R.merch = () => {
     const box = $('#prods'); box.textContent = '';
@@ -826,7 +828,7 @@
         });
         if (falta) { msg.className = 'msg bad'; msg.textContent = tx('pickMissing'); falta.focus(); return; }
         junta(idDe(m, escolhas));
-        msg.className = 'msg'; msg.textContent = `${t.name} ${tx('addedLive')}`;
+        msg.className = 'msg'; msg.textContent = `${t.name}: ${tx('addedLive')}`;
         bt.textContent = tx('added'); setTimeout(() => { bt.textContent = tx('addToBag'); }, 1400);
       });
       art._foto = f;
@@ -916,10 +918,14 @@
     palcos.pedido = elenco;
     if (!C.commissionsOpen) { f.hidden = true; const i = $('#pedIntro'); i.removeAttribute('data-t'); i.textContent = tx('commClosed'); }
     const msg = $('#pedMsg'), limpa = () => { msg.className = 'msg'; msg.textContent = ''; $('#pedPorEmail').hidden = true; };
+    /* no telemovel a mensagem ficava atras da barra de baixo: quem falhava o envio nao via nada (30 Dez 2026) */
+    const mostra = s => $(s).scrollIntoView({ block: 'nearest', behavior: 'instant' });
     const campos = () => $$('.field', f);
     const dentro = c => $$('input,textarea', c);
     const certo = c => {
-      const e = $('.msg', c); if (e) e.remove();
+      const e = $('.msg', c);
+      if (!e) return;               // sem erro escrito nao ha nada a limpar (a dica das referencias fica ligada)
+      e.remove();
       dentro(c).forEach(x => { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
     };
     /* devolve o primeiro campo por preencher, e escreve por baixo de cada um o que falta */
@@ -959,7 +965,7 @@
       /* o assunto do aviso que o Frede recebe diz quem e o que: ve-se logo de quem e, e o Gmail nao junta clientes diferentes na mesma conversa */
       $('#pedAssunto').value = [tx('mailSubject'), $('#f-Nome').value.trim(), $('[name="Formato"]:checked', f).value].join(' · ');
       const bt = $('#pedEnvia'), corta = new AbortController(), t = setTimeout(() => corta.abort(), 20000);
-      bt.disabled = true; msg.textContent = tx('pedido.sending');
+      bt.disabled = true; msg.textContent = tx('pedido.sending'); mostra('#pedMsg');
       let ok = false;
       try {
         const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -970,6 +976,7 @@
       if (!ok) {
         msg.className = 'msg bad'; msg.textContent = tx('pedido.failed');
         $('#pedMail').href = porEmail(new FormData(f)); $('#pedPorEmail').hidden = false;
+        bt.focus({ preventScroll: true }); mostra('#pedPorEmail');
         return;
       }
       f._para = $('#f-email').value.trim(); para();

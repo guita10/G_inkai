@@ -183,7 +183,7 @@ main p{text-wrap:pretty}                           /* nenhuma palavra sozinha na
 .chip{font-size:.875rem;line-height:20px;padding:8px 14px;border-radius:999px;border:1px solid var(--hair);color:var(--bone);white-space:nowrap}
 .chip[aria-pressed="true"],.chip:has(input:checked){background:var(--lime);color:#030407;border-color:var(--lime)}
 .chip:has(input:focus-visible){outline:2px solid var(--hi);outline-offset:3px}
-.badge{display:inline-block;font-size:.75rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;line-height:16px;
+.badge{display:inline-block;font-family:var(--f-body);font-size:.75rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;line-height:16px;
   padding:3px 10px;border-radius:999px;background:var(--lime);color:#030407;vertical-align:middle;white-space:nowrap}
 .badge.off{background:var(--raise-2);color:var(--bone)}
 
@@ -286,6 +286,8 @@ main>.intro{min-height:calc(100svh - var(--bar));display:flex;flex-direction:col
 /* ================= A LOJA ================= */
 main>.page-head{padding-block:clamp(20px,4vh,40px) clamp(40px,7vh,72px)}
 main>#lojaHead{padding-bottom:clamp(24px,4vh,40px)}
+.avisa{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:20px}
+.avisa[hidden]{display:none}
 .back{display:inline-block;font-size:.875rem;color:var(--bone-dim);text-decoration:none;padding-block:12px}
 .page-title{font-family:var(--f-disp);font-weight:700;font-size:clamp(2.75rem,6.4vw,4.4rem);line-height:1;letter-spacing:-.01em;
   display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:18px;text-wrap:balance}
@@ -346,6 +348,9 @@ main>#lojaHead{padding-bottom:clamp(24px,4vh,40px)}
 .field [aria-invalid="true"]:not([type="radio"]){border-color:var(--hi)}
 .field .msg{margin-top:6px;min-height:0}
 #pedMsg{margin-top:12px}
+.dica{color:var(--bone-dim);margin-top:6px}
+/* a mensagem do envio para sempre acima da barra de baixo do telemovel */
+#pedMsg,#pedPorEmail{scroll-margin-bottom:calc(var(--tabs) + 16px)}
 .pedido .nota{color:var(--bone-dim);max-width:52ch;margin-top:10px}
 .enviado{margin-top:28px;outline:none}
 .enviado>p{margin-top:14px;overflow-wrap:anywhere}
