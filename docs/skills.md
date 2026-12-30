@@ -120,7 +120,7 @@ entry says why).
                   version may ask about sharing usage data: that answer is
                   Frede's, never given for him. Its `context`
                   command also tries to reach impeccable.style; the cloud
-                  session's network refuses it and it works all the same Installed
+                  session's network refuses it and it works all the same. Installed
                   1 Nov 2026, updated 30 Dec 2026, by copying the Claude Code build from
                   github.com/pbakaus/impeccable at 0e1a11e3f (v4.13.22) unchanged,
                   plus its five agents in .claude/agents/impeccable-*.md: the
