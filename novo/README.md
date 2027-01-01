@@ -386,6 +386,14 @@ https://www.googletagmanager.com` em `connect-src`.
 O guia para o Frede (o que ligar no Google e que números ver) está no Notion,
 em "Estatísticas do site".
 
+**A privacidade** (`privacidade.html`, 1 Jan 2027): o que o site recolhe, para
+quê e durante quanto tempo, com link no rodapé de todas as páginas, no
+formulário e no aviso das estatísticas. Os textos estão em `novo.*.priv` no
+`copia-dados.cjs`. A parte do Google só aparece com o ID posto, e a da loja
+com a loja aberta. Decisões do Frede: os pedidos que não avançam apagam-se em
+2 anos, e as ferramentas dizem-se por categoria. **Se mudar quem recebe os
+pedidos, o que fica no browser ou um prazo, muda-se o texto e a data.**
+
 ## Pôr uma versão nova no ar
 
 Um comando faz tudo: `python3 novo/tools/publica.py <pasta fora do

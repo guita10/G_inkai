@@ -626,7 +626,8 @@
       const menu = h('nav', { class: 'foot-menu', 'aria-label': C.artistName });
       NAV.forEach(([id, t, alvo]) => menu.append(liga(h('a', { 'data-t': t }), alvo)));
       const fora = (id, filhos) => h('a', { id, target: '_blank', rel: 'noopener' }, filhos.concat(seta('↗')));
-      const nota = h('p', { class: 'foot-note' }, [h('span', { id: 'footY' }), h('span', { 'data-t': 'footerNote' })]);
+      const nota = h('p', { class: 'foot-note' }, [h('span', { id: 'footY' }), h('span', { 'data-t': 'footerNote' }),
+        h('a', { id: 'footPriv', 'data-t': 'privTitle', 'data-go': 'privacidade.html', href: 'privacidade.html' })]);
       if (EST.ativo) nota.append(h('button', { class: 'foot-btn', id: 'footStats', type: 'button', 'data-t': 'consentManage', onclick: EST.abre }));
       f.append(menu);
       if (PAG !== 'sobre') f.append(h('p', { class: 'foot-mail' }, [h('span', { 'data-t': 'contactTitle' }), document.createTextNode(' · '),
@@ -908,6 +909,17 @@
     const m = $('#commMail'); m.textContent = C.email; m.href = 'mailto:' + C.email;
     palcos.comissoes = elenco;
   };
+  /* A PRIVACIDADE: so as partes que sao verdade agora (o Google e a loja aparecem quando ligados) */
+  R.privacidade = () => {
+    const b = $('#priv'); b.textContent = '';
+    T().priv.parts.forEach(s => {
+      if ((s.so === 'ga' && !EST.ativo) || (s.so === 'loja' && !C.shopOpen)) return;
+      b.append(h('h2', { class: 'sub', text: s.h }), ...s.p.map(t => {
+        const [a, c] = t.split('{email}');
+        return h('p', {}, c === undefined ? [a] : [a, h('a', { href: 'mailto:' + C.email, text: C.email }), c]);
+      }));
+    });
+  };
   /* O PEDIDO (pedido.html, 26 Dez 2026). Vai para o Netlify Forms, no proprio
      dominio: nenhum outro servidor. Se o envio falhar (sem rede, ou aberto do
      disco), nada se perde: o que foi escrito passa para um email. */
@@ -1083,6 +1095,7 @@
         const b = (id, v) => h('button', { class: 'btn line', type: 'button', id, 'data-t': id, onclick: () => escolhe(v) });
         caixa = h('section', { class: 'consent', id: 'consent', 'data-ta': 'consentLabel' }, [
           h('p', { 'data-t': 'consentText' }),
+          h('p', { class: 'consent-mais' }, [h('a', { 'data-t': 'privMore', 'data-go': 'privacidade.html', href: 'privacidade.html' })]),
           h('div', { class: 'consent-btns' }, [b('consentNo', 'nao'), b('consentYes', 'sim')]),
         ]);
       }

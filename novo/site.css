@@ -348,6 +348,14 @@ main>#lojaHead{padding-bottom:clamp(24px,4vh,40px)}
 .field [aria-invalid="true"]:not([type="radio"]){border-color:var(--hi)}
 .field .msg{margin-top:6px;min-height:0}
 #pedMsg{margin-top:12px}
+.nota a,.consent-mais a{color:inherit;text-underline-offset:4px}
+.consent-mais{margin-top:4px}
+/* a privacidade: texto corrido, sem caixas */
+.priv{max-width:62ch;margin-top:12px}
+.priv .sub{margin-top:32px}
+.priv p{margin-top:10px}
+.priv a{text-underline-offset:4px;overflow-wrap:anywhere}
+.priv-data{color:var(--bone-dim);margin-top:32px}
 .dica{color:var(--bone-dim);margin-top:6px}
 /* a mensagem do envio para sempre acima da barra de baixo do telemovel */
 #pedMsg,#pedPorEmail{scroll-margin-bottom:calc(var(--tabs) + 16px)}
