@@ -114,10 +114,15 @@ BUGS = [
     ('a dica das referencias desliga-se ao escrever', lambda: troca('site.js', "      if (!e) return; ", "      if (!e) { dentro(c).forEach(x => x.removeAttribute('aria-describedby')); return; } "), 'o que fazer com imagens'),
     ('a loja fechada sem o caminho para o Instagram', lambda: troca('site.js', "$('#shopFollow').hidden = C.shopOpen;", ''), 'onde sai o aviso'),
     ('o distintivo da loja na letra dos titulos', lambda: troca('site.css', '.badge{display:inline-block;font-family:var(--f-body);', '.badge{display:inline-block;'), 'na letra dos outros'),
+    # a privacidade (1 Jan 2027)
+    ('a privacidade fala do Google sem ele estar ligado', lambda: troca('site.js', "(s.so === 'ga' && !EST.ativo) || ", ''), 'a do Google so com o Google ligado'),
+    ('o rodape sem o caminho para a privacidade', lambda: troca('site.js', "h('a', { id: 'footPriv',", "h('i', { id: 'footPriv', hidden: true,"), 'todas as paginas levam a privacidade'),
+    ('o site guarda uma coisa nova sem a privacidade o dizer', lambda: troca('site.js', "const PAG = ", "const NOVA = 'gi-visitas', PAG = "), 'o que fica no browser'),
+    ('o aviso do Google sem link para a privacidade', lambda: troca('site.js', "h('p', { class: 'consent-mais' }, [h('a',", "h('p', { class: 'consent-mais' }, [h('i',"), 'o aviso leva a privacidade'),
 ]
 
 PARTES = [1, 1, 1, 3, 3, 1, 4, 3, 3, 3, 6, 6, 2, 2, 7, 7, 7, 3, 1, 4, 4, 3, 1, 1, 1, 1, 4, 4, 4, 5, 7, 6, 6, 3, 6,
-          8, 8, 8, 8, 8, 8, 1, 8, 8, 8, 6, 6, 4, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 4, 6, 6, 6, 6, 6, 6]      # em que parte do verify.mjs cada bug e apanhado
+          8, 8, 8, 8, 8, 8, 1, 8, 8, 8, 6, 6, 4, 6, 1, 6, 6, 6, 6, 6, 6, 6, 6, 4, 6, 6, 6, 6, 6, 6, 6, 6, 6, 8]      # em que parte do verify.mjs cada bug e apanhado
 assert len(PARTES) == len(BUGS)
 assert trab.name == 'plantado' and raiz not in trab.parents and trab != raiz, 'a pasta de trabalho tem de se chamar "plantado" e ficar fora do repositorio'
 so = sys.argv[3:]

@@ -97,6 +97,73 @@ const novo = {
         consentText: 'Posso contar as visitas com o Google Analytics? Usa cookies e diz-me que páginas e peças são vistas. Não o uso para anúncios. Se disseres que não, não é enviado nada ao Google.',
         consentYes: 'Aceitar', consentNo: 'Não, obrigado', consentManage: 'Cookies e estatísticas' },
 };
+/* A PAGINA DE PRIVACIDADE (1 Jan 2027). O que ela diz tem de ser verdade: se mudar
+   quem recebe os pedidos, o que se guarda no browser ou os prazos, muda-se aqui.
+   Decisoes do Frede: 2 anos para os pedidos que nao avancam, e as ferramentas ditas
+   por categoria, sem nomes (o Netlify ja vem nomeado no formulario).
+   so: 'ga' = so aparece com o Google Analytics ligado; 'loja' = so com a loja aberta. */
+novo.en.privTitle = 'Privacy';
+novo.pt.privTitle = 'Privacidade';
+novo.en.privMore = 'Read the privacy page';
+novo.pt.privMore = 'Ler a página de privacidade';
+novo.en.priv = {
+  intro: 'What this site collects, what it is for, and what you can ask me to do with it.',
+  updated: 'Last updated: 1 January 2027.',
+  parts: [
+    { h: 'Who is responsible', p: ['I am: Frederico Guita, working as Guita_Ink. For anything about your data, write to {email}.'] },
+    { h: 'When you ask about a commission', p: [
+      'I receive what you write in the form or by email: your name, your email address and what you tell me about the work. I use it only to reply to you and, if we go ahead, to do the commission. I keep it because you asked me for a reply.',
+      'An automated tool reads the requests, puts them in my list and sends some of the emails, such as the one that confirms an accepted commission. Whether I take a commission is always my decision.',
+      'I do not sell your data and I do not send advertising.'] },
+    { h: 'Who else handles it', p: [
+      'Netlify hosts this site and delivers the form. I also use email, organisation and automated assistance tools. Each one receives only what it needs for that job.',
+      'Some of these companies are outside the European Union, or can process data there. In that case the transfer has to follow the safeguards European law requires.'] },
+    { h: 'How long I keep it', p: [
+      'If a request does not go ahead, I delete your data within 2 years.',
+      'If it does, I keep what the work needs and what the law makes me keep, such as invoices, for as long as the law says.'] },
+    { h: 'When you visit the site', p: [
+      'Like any website, the server receives the IP address of your device. It is needed to deliver the pages and to protect the service.',
+      'Your browser keeps a few things so the site works: which piece opened the home page last, and a draft of your request until you send it or close the tab. They stay on your device and are not cookies.'] },
+    { h: 'Visit statistics', so: 'ga', p: [
+      'If you allow it, Google Analytics tells me which pages and pieces are looked at, where visitors came from, and the type of device and approximate region. I do not use it for ads.',
+      'Nothing goes to Google before you say yes. The cookies last up to 180 days, and your choice is remembered for the same time. You can change your mind at any time with the "Cookies and statistics" link at the bottom of every page.'] },
+    { h: 'When you buy from the shop', so: 'loja', p: [
+      'You pay on Shopify, and Printful makes and sends the order. They receive what that takes, such as your name, address and contact details. I see the order, never your full card number.',
+      'Your bag stays in your browser for two days.'] },
+    { h: 'What you can ask', p: [
+      'You can ask to see your data, correct it, delete it, limit how it is used, receive a copy, or object to its use. Write to {email} and I reply within one month.',
+      'You can also complain to the data protection authority of your country.'] },
+  ],
+};
+novo.pt.priv = {
+  intro: 'O que este site recolhe, para que serve, e o que me podes pedir que faça com isso.',
+  updated: 'Atualizada a 1 de janeiro de 2027.',
+  parts: [
+    { h: 'Quem é responsável', p: ['Sou eu: Frederico Guita, que assina Guita_Ink. Para qualquer assunto sobre os teus dados, escreve para {email}.'] },
+    { h: 'Quando pedes uma comissão', p: [
+      'Recebo o que escreves no formulário ou por email: o teu nome, o teu email e o que me contas sobre o trabalho. Uso-o só para te responder e, se avançarmos, para fazer a comissão. Guardo-o porque me pediste uma resposta.',
+      'Uma ferramenta automática lê os pedidos, regista-os na minha lista e envia alguns dos emails, como o que confirma uma comissão aceite. Quem decide se aceito uma comissão sou sempre eu.',
+      'Não vendo os teus dados nem envio publicidade.'] },
+    { h: 'Quem mais os trata', p: [
+      'O Netlify aloja este site e entrega o formulário. Uso também ferramentas de email, de organização e de assistência automática. Cada uma recebe só o que precisa para esse trabalho.',
+      'Algumas destas empresas ficam fora da União Europeia, ou podem tratar dados fora dela. Nesse caso, a transferência tem de seguir as garantias que a lei europeia exige.'] },
+    { h: 'Quanto tempo os guardo', p: [
+      'Se um pedido não avançar, apago os teus dados no prazo de 2 anos.',
+      'Se avançar, guardo o que o trabalho precisa e o que a lei me obriga a guardar, como as faturas, pelo tempo que a lei definir.'] },
+    { h: 'Quando visitas o site', p: [
+      'Como em qualquer site, o servidor recebe o endereço IP do teu aparelho. É preciso para entregar as páginas e proteger o serviço.',
+      'O teu browser guarda algumas coisas para o site funcionar: que peça abriu a página inicial da última vez, e um rascunho do teu pedido até o enviares ou fechares o separador. Ficam no teu aparelho e não são cookies.'] },
+    { h: 'Estatísticas de visitas', so: 'ga', p: [
+      'Se aceitares, o Google Analytics diz-me que páginas e peças são vistas, de onde vieram os visitantes, e o tipo de aparelho e a região aproximada. Não o uso para anúncios.',
+      'Nada vai para o Google antes de dizeres que sim. Os cookies duram até 180 dias, e a tua escolha fica guardada o mesmo tempo. Podes mudar de ideias quando quiseres, no link "Cookies e estatísticas" ao fundo de cada página.'] },
+    { h: 'Quando compras na loja', so: 'loja', p: [
+      'Pagas no Shopify, e a Printful produz e envia a encomenda. Recebem o que isso exige, como o teu nome, a morada e os contactos. Eu vejo a encomenda, nunca o número completo do teu cartão.',
+      'O teu cesto fica no teu browser durante dois dias.'] },
+    { h: 'O que me podes pedir', p: [
+      'Podes pedir para ver os teus dados, corrigi-los, apagá-los, limitar o seu uso, receber uma cópia ou opor-te a que sejam usados. Escreve para {email} e respondo no prazo de um mês.',
+      'Também podes apresentar queixa à autoridade de proteção de dados do teu país.'] },
+  ],
+};
 for (const lang of ['en', 'pt']) for (const k in novo[lang]) { if (k in i18n[lang]) throw new Error('chave nova ja existe: ' + k); i18n[lang][k] = novo[lang][k]; }
 const projects = JSON.parse(JSON.stringify(I.projects));
 projects.find(p => p.key === 'deck').rows = [['back', 1], ['spades', 5], ['hearts', 5], ['diamonds', 5], ['clubs', 5], ['jokers', 2]];

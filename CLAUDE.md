@@ -660,7 +660,9 @@ novo/           a SECOND, new version of the site, built from scratch beside
                   trabalho.html (the wall), projetos.html, projeto.html?p=,
                   loja.html (merch and bag only), comissoes.html (the four
                   formats; its footer carries the Livro de Reclamações too),
-                  sobre.html (letter, timeline, contact). The old anchors
+                  sobre.html (letter, timeline, contact), and since 1 Jan 2027
+                  privacidade.html (linked from every footer; its words must stay
+                  true: novo/README.md, "A privacidade"). The old anchors
                   (index.html#work, #projects, #comm, #about, #timeline,
                   #contact, loja.html#comissoes, the live site's too) forward
                   to the new page, in site.js; each page's <html> carries

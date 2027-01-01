@@ -60,10 +60,10 @@ const carrega = f => { const w = {}; new Function('window', le(f))(w); return w;
 const CONFIG = carrega('dados.js').CONFIG, DIMS = carrega('dims.js').DIMS;
 const chave = src => src.split('/').pop().replace(/\.\w+$/, '');
 /* as paginas (o 404 a parte). Desde 17 Nov 2026 uma por parte do site. */
-const PAGINAS = ['index.html', 'trabalho.html', 'projetos.html', 'loja.html', 'comissoes.html', 'pedido.html', 'sobre.html', 'projeto.html'];
+const PAGINAS = ['index.html', 'trabalho.html', 'projetos.html', 'loja.html', 'comissoes.html', 'pedido.html', 'privacidade.html', 'sobre.html', 'projeto.html'];
 /* cada pagina com o endereco com que se abre e o caminho da barra que a marca */
 const SITIO = [['index.html', ''], ['trabalho.html', 'work'], ['projetos.html', 'projects'], ['loja.html', 'shop'],
-  ['comissoes.html', 'comm'], ['pedido.html', 'comm'], ['sobre.html', 'about'], ['projeto.html?p=sok', 'projects']];
+  ['comissoes.html', 'comm'], ['pedido.html', 'comm'], ['privacidade.html', ''], ['sobre.html', 'about'], ['projeto.html?p=sok', 'projects']];
 const NAVALVO = { work: 'trabalho.html', projects: 'projetos.html', shop: 'loja.html', comm: 'comissoes.html', about: 'sobre.html', contact: 'sobre.html#contact' };
 const comLingua = (u, l) => u + (u.includes('?') ? '&' : '?') + 'lang=' + l;
 const CHAVES = CONFIG.projects.map(p => p.key);
@@ -198,9 +198,9 @@ function estatico() {
   const semNoai = PAGINAS.filter(p => !/<meta name="robots" content="index, follow, noai, noimageai">/.test(le(p)));
   chk(!semNoai.length, 'cada pagina pede aos robos "noai, noimageai"', semNoai.join(', '));
   const urls = [...le('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  const seis = ['', 'trabalho.html', 'projetos.html', 'loja.html', 'comissoes.html', 'pedido.html', 'sobre.html'];
+  const seis = ['', 'trabalho.html', 'projetos.html', 'loja.html', 'comissoes.html', 'pedido.html', 'privacidade.html', 'sobre.html'];
   chk(urls.length === seis.length + CHAVES.length && seis.every(p => urls.includes('https://guitaink.com/' + p)) && CHAVES.every(k => urls.some(u => u.endsWith('projeto.html?p=' + k))),
-    'sitemap: as seis paginas, o pedido e uma por projeto', `${urls.length} enderecos`);
+    'sitemap: as seis paginas, o pedido, a privacidade e uma por projeto', `${urls.length} enderecos`);
 }
 
 /* ============================================================ o servidor */
@@ -331,7 +331,7 @@ async function inicial() {
   tit('3. As paginas: o inicio, o trabalho, os projetos, o sobre');
 
   /* em todas as paginas, nas duas linguas */
-  const TIT = { 'trabalho.html': 'galleryTitle', 'projetos.html': 'projectsTitle', 'loja.html': 'shopTitle', 'comissoes.html': 'commTitle', 'pedido.html': 'commCta', 'sobre.html': 'aboutTitle' };
+  const TIT = { 'trabalho.html': 'galleryTitle', 'projetos.html': 'projectsTitle', 'loja.html': 'shopTitle', 'comissoes.html': 'commTitle', 'pedido.html': 'commCta', 'privacidade.html': 'privTitle', 'sobre.html': 'aboutTitle' };
   for (const l of ['en', 'pt']) {
     const erros = [], fora = [], travessoes = [], setas = [], linguas = [], titulos = [], barras = [];
     for (const [url, caminho] of SITIO) {
@@ -960,6 +960,27 @@ async function pedido() {
   }
 }
 
+/* a pagina de privacidade (1 Jan 2027): diz o que e verdade agora, e chega-se la de todo o lado */
+async function privacidade() {
+  tit('6d. A privacidade');
+  const chaves = [...new Set([...le('site.js').matchAll(/'(gi-[a-z]+)'/g)].map(m => m[1]))].sort();
+  chk(igual(chaves, ['gi-capa', 'gi-cesto', 'gi-estat', 'gi-pedido']), 'o que fica no browser e o que a pagina de privacidade conta (uma chave nova obriga a mudar o texto)', chaves.join(', '));
+  for (const l of ['en', 'pt']) {
+    const P = CONFIG.i18n[l].priv, tits = (loja, ga) => P.parts.filter(s => (s.so !== 'loja' || loja) && (s.so !== 'ga' || ga)).map(s => s.h);
+    const pg = await pagina('privacidade.html?lang=' + l, { vp: { width: 390, height: 844 }, toque: true }), ver = () => pg.evaluate(() => [...document.querySelectorAll('#priv h2')].map(h => h.textContent));
+    const aberta = await ver(); LOJA_ABERTA = false; await pg.reload({ waitUntil: 'networkidle' }); const fechada = await ver(); LOJA_ABERTA = true;
+    chk(!pg.erros.length && igual(aberta, tits(true, false)) && igual(fechada, tits(false, false)), `${l}: a parte da loja so aparece com a loja aberta, e a do Google so com o Google ligado`, pg.erros[0] || fechada.join(', '));
+    const r = await pg.evaluate(() => ({ t: document.querySelector('#privacidade').innerText, mails: [...document.querySelectorAll('#priv a')].map(a => a.getAttribute('href')) }));
+    chk(!/\{|undefined/.test(r.t) && r.mails.length === 2 && r.mails.every(m => m === 'mailto:' + CONFIG.email), `${l}: com o email para os pedidos sobre os dados`, r.mails.join(', '));
+    const largos = []; for (let w = 320; w <= 1600; w += 80) { await pg.setViewportSize({ width: w, height: 900 }); const x = await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (x > 0) largos.push(`${w}: ${x}`); }
+    chk(!largos.length, `${l}: nao transborda, de 320 a 1600px`, largos.join(' | '));
+    await pg.fecha();
+    const sem = [];
+    for (const u of PAGINAS) { const q = await pagina(comLingua(u === 'projeto.html' ? u + '?p=sok' : u, l)); const a = await q.evaluate(() => [...document.querySelectorAll('#footPriv, .nota a')].filter(a => a.getClientRects().length).map(a => a.getAttribute('href') + a.textContent.length)); if (a.length !== (u === 'pedido.html' ? 2 : 1) || !a.every(x => x.startsWith('privacidade.html?lang=' + l) && !x.endsWith('0'))) sem.push(u); await q.fecha(); }
+    chk(!sem.length, `${l}: todas as paginas levam a privacidade, e o formulario tambem`, sem.join(', '));
+  }
+}
+
 /* a loja antes de abrir: ve-se o que ai vem, e nada se compra */
 async function lojaFechada() {
   tit('6b. A loja fechada (shopOpen:false, "Abre em breve")');
@@ -1021,7 +1042,7 @@ async function resto() {
 
   /* prefers-reduced-motion: nenhuma transicao com duracao, nenhuma animacao a correr */
   for (const [url, vp, prep] of [['trabalho.html', { width: 1440, height: 900 }, 'visor'], ['trabalho.html', { width: 390, height: 844 }, null], ['index.html', { width: 1440, height: 900 }, null],
-    ['loja.html', { width: 1440, height: 900 }, null], ['comissoes.html', { width: 1440, height: 900 }, null], ['pedido.html', { width: 1440, height: 900 }, null], ['sobre.html', { width: 1440, height: 900 }, null], ['projeto.html?p=tr', { width: 1440, height: 900 }, null]]) {
+    ['loja.html', { width: 1440, height: 900 }, null], ['comissoes.html', { width: 1440, height: 900 }, null], ['pedido.html', { width: 1440, height: 900 }, null], ['privacidade.html', { width: 1440, height: 900 }, null], ['sobre.html', { width: 1440, height: 900 }, null], ['projeto.html?p=tr', { width: 1440, height: 900 }, null]]) {
     const pg = await pagina(url, { vp, reduz: true, toque: vp.width < 700 });
     if (prep === 'visor') { await pg.evaluate(() => document.querySelector('#wall .fr').click()); await pg.evaluate(() => document.querySelector('#wall .fr').click()); await espera(pg, 200); }
     const r = await pg.evaluate(() => {
@@ -1039,7 +1060,7 @@ async function resto() {
 
   /* aberto do disco (file://), como o Frede o abre no computador */
   for (const [f, sel, n] of [['index.html', '#flip .fr', 6], ['trabalho.html', '#wall .fr', CONFIG.artworks.length], ['projetos.html', '#projs .proj', CONFIG.projects.length],
-    ['loja.html', '#prods .prod', VISIVEIS.length], ['comissoes.html', '#tiers .tier', CONFIG.tiers.length], ['pedido.html', '#pedForm .field', 9], ['sobre.html', '#tl li', CONFIG.timeline.length], ['projeto.html', '#series .fr', 4]]) {
+    ['loja.html', '#prods .prod', VISIVEIS.length], ['comissoes.html', '#tiers .tier', CONFIG.tiers.length], ['pedido.html', '#pedForm .field', 9], ['privacidade.html', '#priv h2', 6 + (CONFIG.shopOpen ? 1 : 0) + (CONFIG.analytics.id ? 1 : 0)], ['sobre.html', '#tl li', CONFIG.timeline.length], ['projeto.html', '#series .fr', 4]]) {
     const pg = await pagina(pathToFileURL(join(PASTA, f)).href + (f === 'projeto.html' ? '?p=tr' : ''));
     await espera(pg, 300);
     const r = await pg.evaluate(s => ({ n: document.querySelectorAll(s).length, img: [...document.images].some(i => i.naturalWidth > 0), bar: document.querySelectorAll('#nav a').length, links: [...document.querySelectorAll('a[data-go]')].every(a => a.getAttribute('href').includes('lang=')) }), sel);
@@ -1131,6 +1152,16 @@ async function estatisticas() {
   const estado = pg => pg.evaluate(() => ({ caixa: !!document.querySelector('#consent'), rodape: !!document.querySelector('#footStats'), gtag: typeof window.gtag,
     camada: typeof window.dataLayer, guardado: (() => { try { return JSON.parse(localStorage.getItem('gi-estat') || 'null'); } catch (e) { return 'x'; } })(),
     foco: (document.activeElement || {}).id || document.activeElement.tagName }));
+
+  /* com ID, o aviso leva a privacidade, e la explica-se o Google */
+  for (const l of ['en', 'pt']) {
+    const pg = await abre('index.html?lang=' + l);
+    const href = await pg.evaluate(() => (document.querySelector('#consent a') || document.createElement('a')).getAttribute('href') || 'index.html');
+    await pg.goto(base + href, { waitUntil: 'networkidle' });
+    const tem = await pg.evaluate(() => [...document.querySelectorAll('#priv h2')].map(h => h.textContent));
+    chk(tem.includes(T(l).priv.parts.find(s => s.so === 'ga').h), `${l}: com ID, o aviso leva a privacidade, que explica o Google Analytics`, tem.join(', '));
+    await pg.fecha();
+  }
 
   /* sem ID (como o site esta hoje): nada de aviso, nada de Google */
   for (const url of ['index.html', 'loja.html', 'comissoes.html']) {
@@ -1368,7 +1399,7 @@ try {
   if (corre(3)) await inicial();
   if (corre(4)) await ecras();
   if (corre(5)) await projetos();
-  if (corre(6)) { await loja(); await lojaFechada(); await pedido(); }
+  if (corre(6)) { await loja(); await lojaFechada(); await pedido(); await privacidade(); }
   if (corre(7)) await resto();
   if (corre(8)) await estatisticas();
   if (corre(9)) await linhaLenta();
